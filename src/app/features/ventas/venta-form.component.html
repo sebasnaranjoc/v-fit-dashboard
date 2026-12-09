@@ -1,0 +1,260 @@
+<h2 mat-dialog-title>Nueva venta</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="venta-form">
+    <div class="cliente-row">
+      <mat-form-field appearance="outline" class="cliente-field">
+        <mat-label>Cliente</mat-label>
+        <mat-select formControlName="cliente_id">
+          <app-select-search placeholder="Buscar por nombre o email..." />
+          @for (cli of clientes(); track cli.id) {
+            <mat-option [value]="cli.id">{{ cli.nombre }} — {{ cli.email }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.cliente_id.hasError('required')) {
+          <mat-error>Selecciona un cliente o registra uno nuevo</mat-error>
+        }
+      </mat-form-field>
+
+      <button
+        mat-stroked-button
+        type="button"
+        color="primary"
+        class="nuevo-cliente-btn"
+        [disabled]="creandoCliente()"
+        (click)="nuevoCliente()"
+      >
+        <mat-icon>person_add</mat-icon> Nuevo cliente
+      </button>
+    </div>
+
+    <!-- ===================== Productos ===================== -->
+    <div class="lineas-header">
+      <span>Productos</span>
+      <button
+        mat-stroked-button
+        type="button"
+        color="primary"
+        (click)="agregarLinea()"
+      >
+        <mat-icon>add</mat-icon> Agregar línea
+      </button>
+    </div>
+
+    <div formArrayName="detalles" class="lineas">
+      @for (linea of detalles.controls; track linea; let i = $index) {
+        <div class="linea" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="prod-field">
+            <mat-label>Producto</mat-label>
+            <mat-select formControlName="producto_id">
+              <app-select-search placeholder="Buscar producto..." />
+              @for (prod of productosDisponibles; track prod.id) {
+                <mat-option [value]="prod.id">
+                  {{ prod.nombre }} ({{ prod.precio_venta | currency: 'COP' : 'symbol-narrow' : '1.0-2' }} · stock {{ prod.stock }})
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="cant-field">
+            <mat-label>Cant.</mat-label>
+            <input matInput type="number" min="1" formControlName="cantidad" />
+          </mat-form-field>
+
+          <span class="subtotal">
+            {{
+              precioProducto(linea.get('producto_id')?.value) *
+                (linea.get('cantidad')?.value || 0) | currency: 'COP' : 'symbol-narrow' : '1.0-2'
+            }}
+          </span>
+
+          <button
+            mat-icon-button
+            type="button"
+            color="warn"
+            [disabled]="detalles.length === 1"
+            (click)="quitarLinea(i)"
+            aria-label="Quitar línea"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- ===================== Descuento ===================== -->
+    <div class="lineas-header">
+      <span>Descuento</span>
+      @if (!conDescuento()) {
+        <button mat-stroked-button type="button" color="primary" (click)="activarDescuento()">
+          <mat-icon>sell</mat-icon> Agregar descuento
+        </button>
+      } @else {
+        <button mat-button type="button" color="warn" (click)="quitarDescuento()">
+          <mat-icon>close</mat-icon> Quitar descuento
+        </button>
+      }
+    </div>
+
+    @if (conDescuento()) {
+      <div formGroupName="descuento" class="linea linea-descuento">
+        <mat-button-toggle-group
+          formControlName="tipo"
+          class="tipo-descuento"
+          aria-label="Tipo de descuento"
+        >
+          <mat-button-toggle value="porcentaje" matTooltip="Porcentaje del subtotal">%</mat-button-toggle>
+          <mat-button-toggle value="valor" matTooltip="Valor fijo en pesos">$</mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <mat-form-field appearance="outline" class="monto-field">
+          <mat-label>{{ esPorcentaje() ? 'Porcentaje' : 'Valor' }}</mat-label>
+          <input matInput type="number" min="0" step="any" formControlName="valor" />
+          @if (esPorcentaje()) {
+            <span matTextSuffix>%</span>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="prod-field">
+          <mat-label>Motivo (opcional)</mat-label>
+          <input
+            matInput
+            formControlName="motivo"
+            maxlength="150"
+            placeholder="Cliente frecuente, promoción..."
+          />
+        </mat-form-field>
+      </div>
+      @if (errorDescuento(); as error) {
+        <p class="warn-text descuento-error">{{ error }}</p>
+      }
+    }
+
+    @if (montoDescuento() > 0) {
+      <div class="total-row resumen-row">
+        <span>Subtotal</span>
+        <span>{{ subtotal() | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
+      </div>
+      <div class="resumen-row descuento-row">
+        <span>Descuento{{ esPorcentaje() ? ' (' + valorDescuento() + '%)' : '' }}</span>
+        <span>-{{ montoDescuento() | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
+      </div>
+    }
+    <div class="total-row" [class.sin-borde]="montoDescuento() > 0">
+      <span>Total</span>
+      <strong>{{ total() | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</strong>
+    </div>
+
+    <!-- ===================== Formas de pago ===================== -->
+    <div class="lineas-header">
+      <span>Formas de pago</span>
+      <button
+        mat-stroked-button
+        type="button"
+        color="primary"
+        [disabled]="pagos.length >= metodosDisponibles.length"
+        (click)="agregarPago()"
+      >
+        <mat-icon>add</mat-icon> Dividir el pago
+      </button>
+    </div>
+    <p class="ayuda">
+      Puedes cobrar una parte en efectivo y otra por Nequi. Los montos tienen
+      que sumar el total exacto.
+    </p>
+
+    <div formArrayName="pagos" class="lineas">
+      @for (pago of pagos.controls; track pago; let i = $index) {
+        <div class="linea linea-pago" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="prod-field">
+            <mat-label>Método de pago</mat-label>
+            <mat-select formControlName="metodo_pago_id">
+              <app-select-search placeholder="Buscar método..." />
+              @for (m of metodosPara(i); track m.id) {
+                <mat-option [value]="m.id">{{ m.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="monto-field">
+            <mat-label>Monto</mat-label>
+            <input matInput type="number" min="0" step="any" formControlName="monto" />
+          </mat-form-field>
+
+          <button
+            mat-icon-button
+            type="button"
+            matTooltip="Poner aquí lo que falta"
+            [disabled]="diferencia() === 0"
+            (click)="completarPago(i)"
+            aria-label="Completar con lo que falta"
+          >
+            <mat-icon>playlist_add_check</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            type="button"
+            color="warn"
+            [disabled]="pagos.length === 1"
+            (click)="quitarPago(i)"
+            aria-label="Quitar forma de pago"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Cuadre: la venta no se puede guardar hasta que dé cero -->
+    <div class="cuadre" [class.ok]="pagosCuadran()">
+      <div class="cuadre-row">
+        <span>Pagado</span>
+        <strong>{{ totalPagado() | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</strong>
+      </div>
+      @if (pagosCuadran()) {
+        <div class="cuadre-msg ok">
+          <mat-icon>check_circle</mat-icon> Los pagos cuadran con el total
+        </div>
+      } @else if (total() === 0) {
+        <div class="cuadre-msg">
+          <mat-icon>info</mat-icon> Agrega productos para calcular el total
+        </div>
+      } @else if (diferencia() > 0) {
+        <div class="cuadre-msg falta">
+          <mat-icon>error_outline</mat-icon>
+          Faltan {{ diferencia() | currency: 'COP' : 'symbol-narrow' : '1.0-2' }} por registrar
+        </div>
+      } @else {
+        <div class="cuadre-msg falta">
+          <mat-icon>error_outline</mat-icon>
+          Sobran {{ -diferencia() | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}
+        </div>
+      }
+      @if (metodosRepetidos()) {
+        <div class="cuadre-msg falta">
+          <mat-icon>error_outline</mat-icon>
+          Hay un método repetido: súmalo en una sola línea
+        </div>
+      }
+    </div>
+
+    @if (productosDisponibles.length === 0) {
+      <p class="warn-text">No hay productos activos con stock disponible.</p>
+    }
+    @if (metodosDisponibles.length === 0) {
+      <p class="warn-text">No hay métodos de pago activos. Crea uno primero.</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancelar</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      [disabled]="!puedeGuardar()"
+    >
+      Registrar venta
+    </button>
+  </mat-dialog-actions>
+</form>

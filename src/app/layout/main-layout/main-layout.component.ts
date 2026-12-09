@@ -1,15 +1,26 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog } from '@angular/material/dialog';
+
+import { ROL_META } from '../../core/models';
+import { AuthService } from '../../core/services/auth.service';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '../../shared/confirm-dialog/confirm-dialog.component';
 
 interface NavItem {
   label: string;
   icon: string;
   route: string;
+  /** Si es true, solo lo ve un administrador. */
+  soloAdmin?: boolean;
 }
 
 @Component({
@@ -24,24 +35,79 @@ interface NavItem {
     MatListModule,
     MatIconModule,
     MatButtonModule,
+    MatMenuModule,
   ],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
 })
 export class MainLayoutComponent {
+  private readonly auth = inject(AuthService);
+  private readonly dialog = inject(MatDialog);
+
   readonly opened = signal(true);
 
-  readonly navItems: NavItem[] = [
+  /** El usuario de la sesión. El guard garantiza que exista aquí dentro. */
+  readonly usuario = this.auth.usuario;
+  readonly esAdmin = this.auth.esAdmin;
+
+  readonly rolLabel = computed(() => {
+    const rol = this.usuario()?.rol;
+    return rol ? ROL_META[rol].label : '';
+  });
+
+  /** "Diego Andrés" -> "DA", para el avatar del toolbar. */
+  readonly iniciales = computed(() => {
+    const nombre = this.usuario()?.nombre ?? '';
+    return (
+      nombre
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0].toUpperCase())
+        .join('') || '?'
+    );
+  });
+
+  private readonly todosLosItems: NavItem[] = [
     { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
-    { label: 'Reportes', icon: 'query_stats', route: '/reportes' },
-    { label: 'Compras', icon: 'shopping_cart', route: '/compras' },
-    { label: 'Productos', icon: 'inventory_2', route: '/productos' },
-    { label: 'Categorías', icon: 'category', route: '/categorias' },
+    { label: 'Ventas', icon: 'point_of_sale', route: '/ventas' },
     { label: 'Clientes', icon: 'group', route: '/clientes' },
-    { label: 'Métodos de pago', icon: 'payments', route: '/metodos-pago' },
+    { label: 'Categorías', icon: 'category', route: '/categorias' },
+    { label: 'Productos', icon: 'inventory_2', route: '/productos' },
+    { label: 'Proveedores', icon: 'local_shipping', route: '/proveedores', soloAdmin: true },
+    { label: 'Métodos de pago', icon: 'payments', route: '/metodos-pago', soloAdmin: true },
+    { label: 'Reportes', icon: 'query_stats', route: '/reportes' },
+    { label: 'Cuentas', icon: 'account_balance_wallet', route: '/cuentas', soloAdmin: true },
+    { label: 'Usuarios', icon: 'manage_accounts', route: '/usuarios', soloAdmin: true },
   ];
+
+  /**
+   * El menú que corresponde al rol.
+   *
+   * Esconder una opción es comodidad, no seguridad: quien escriba la URL a
+   * mano se topa con el adminGuard, y aunque lo saltara, el backend responde
+   * 403. Aquí solo se evita enseñar puertas que no se pueden abrir.
+   */
+  readonly navItems = computed(() =>
+    this.todosLosItems.filter((item) => !item.soloAdmin || this.esAdmin())
+  );
 
   toggle(): void {
     this.opened.update((v) => !v);
+  }
+
+  cerrarSesion(): void {
+    const data: ConfirmDialogData = {
+      title: 'Cerrar sesión',
+      message: '¿Seguro que quieres salir de V-Fit?',
+      confirmText: 'Cerrar sesión',
+      cancelText: 'Seguir aquí',
+    };
+    this.dialog
+      .open(ConfirmDialogComponent, { data })
+      .afterClosed()
+      .subscribe((ok) => {
+        if (ok) this.auth.logout();
+      });
   }
 }

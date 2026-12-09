@@ -2,8 +2,12 @@ export interface Producto {
   id: number;
   nombre: string;
   descripcion?: string | null;
-  /** El backend serializa Decimal como string. */
-  precio_compra: string;
+  /**
+   * El backend serializa Decimal como string.
+   * Llega en null para un EMPLEADO: lo que cuesta el producto es
+   * información del dueño.
+   */
+  precio_compra: string | null;
   precio_venta: string;
   stock: number;
   activo: boolean;

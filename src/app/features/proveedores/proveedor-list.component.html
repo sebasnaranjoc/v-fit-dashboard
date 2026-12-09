@@ -1,0 +1,142 @@
+<div class="page-header">
+  <div>
+    <h1>Proveedores</h1>
+    <p class="subtitle">
+      Directorio de contacto · informativo, no está enlazado con el inventario
+    </p>
+  </div>
+  <button mat-flat-button color="primary" (click)="nuevo()">
+    <mat-icon>add</mat-icon>
+    Nuevo proveedor
+  </button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<!-- Buscador: mira nombre, ciudad, contacto y hasta las notas -->
+<div class="toolbar-row">
+  <mat-form-field appearance="outline" class="buscador">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Buscar proveedor</mat-label>
+    <input
+      matInput
+      type="search"
+      [ngModel]="busqueda()"
+      (ngModelChange)="busqueda.set($event)"
+      placeholder="Nombre, ciudad, contacto, notas…"
+    />
+    @if (busqueda()) {
+      <button matSuffix mat-icon-button aria-label="Limpiar" (click)="busqueda.set('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  @if (archivados() > 0) {
+    <mat-slide-toggle
+      [checked]="incluirArchivados()"
+      (change)="incluirArchivados.set($event.checked)"
+    >
+      Ver archivados ({{ archivados() }})
+    </mat-slide-toggle>
+  }
+
+  <span class="conteo">
+    {{ visibles().length }} de {{ activos() }} activo(s)
+  </span>
+</div>
+
+@if (!loading() && visibles().length === 0) {
+  <div class="empty-state tarjeta-vacia">
+    <mat-icon>local_shipping</mat-icon>
+    @if (proveedores().length === 0) {
+      <p>Aún no tienes proveedores en el directorio.</p>
+      <button mat-stroked-button color="primary" (click)="nuevo()">
+        Agregar el primero
+      </button>
+    } @else {
+      <p>Ningún proveedor coincide con la búsqueda.</p>
+    }
+  </div>
+} @else {
+  <div class="tarjetas">
+    @for (p of visibles(); track p.id) {
+      <article class="tarjeta" [class.archivada]="!p.activo">
+        <header class="tarjeta-head">
+          <span class="avatar">{{ iniciales(p.nombre) }}</span>
+          <div class="identidad">
+            <h2>{{ p.nombre }}</h2>
+            <p class="meta">
+              @if (p.ciudad) {
+                <span>{{ p.ciudad }}</span>
+              }
+              @if (p.nit) {
+                <span>NIT {{ p.nit }}</span>
+              }
+              @if (!p.activo) {
+                <span class="tag-archivado">Archivado</span>
+              }
+            </p>
+          </div>
+        </header>
+
+        <div class="datos">
+          @if (p.contacto) {
+            <div class="dato">
+              <mat-icon>person</mat-icon>
+              <span>{{ p.contacto }}</span>
+            </div>
+          }
+
+          <!-- Teléfono y correo van como enlaces: en el móvil marcan directo -->
+          @if (p.telefono) {
+            <div class="dato">
+              <mat-icon>call</mat-icon>
+              <a [href]="'tel:' + telefonoLimpio(p.telefono)">{{ p.telefono }}</a>
+            </div>
+          }
+
+          @if (p.email) {
+            <div class="dato">
+              <mat-icon>mail</mat-icon>
+              <a [href]="'mailto:' + p.email" class="ellipsis">{{ p.email }}</a>
+            </div>
+          }
+
+          @if (p.direccion) {
+            <div class="dato">
+              <mat-icon>place</mat-icon>
+              <span>{{ p.direccion }}</span>
+            </div>
+          }
+
+          @if (!p.contacto && !p.telefono && !p.email && !p.direccion) {
+            <p class="sin-datos">Sin datos de contacto todavía.</p>
+          }
+        </div>
+
+        @if (p.notas) {
+          <p class="notas">{{ p.notas }}</p>
+        }
+
+        <footer class="acciones">
+          <button mat-icon-button matTooltip="Editar" (click)="editar(p)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            [matTooltip]="p.activo ? 'Archivar' : 'Reactivar'"
+            (click)="alternarActivo(p)"
+          >
+            <mat-icon>{{ p.activo ? 'inventory_2' : 'unarchive' }}</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Eliminar" color="warn" (click)="eliminar(p)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </footer>
+      </article>
+    }
+  </div>
+}

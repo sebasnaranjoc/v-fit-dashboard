@@ -1,7 +1,17 @@
-<div class="page-header">
+<div class="vf-page-header">
   <div>
-    <h1>Dashboard</h1>
-    <p class="subtitle">Resumen general de V-Fit</p>
+    <h1>Resumen</h1>
+    <p class="vf-subtitle">Rendimiento de ventas · {{ hoy | date: 'EEEE, d \'de\' MMMM' }}</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn-ghost" type="button">
+      <mat-icon>calendar_today</mat-icon>
+      {{ DIAS === 1 ? 'Hoy' : 'Últimos ' + DIAS + ' días' }}
+    </button>
+    <a class="vf-btn-primary" routerLink="/ventas">
+      <mat-icon>add</mat-icon>
+      Nueva venta
+    </a>
   </div>
 </div>
 
@@ -9,78 +19,134 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
-<div class="kpi-grid">
-  <mat-card class="kpi kpi-primary">
-    <mat-icon>payments</mat-icon>
-    <div>
-      <span class="kpi-label">Ingresos</span>
-      <span class="kpi-value">{{ ingresos() | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
+@if (datos(); as d) {
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-icon"><mat-icon>payments</mat-icon></span>
+      <div class="kpi-value">{{ d.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</div>
+      <div class="kpi-label">{{ d.ganancia === null ? 'Ingresos de hoy' : 'Ingresos totales' }}</div>
     </div>
-  </mat-card>
 
-  <mat-card class="kpi">
-    <mat-icon>trending_up</mat-icon>
-    <div>
-      <span class="kpi-label">Ganancia estimada</span>
-      <span class="kpi-value">{{ ganancia() | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
-    </div>
-  </mat-card>
-
-  <mat-card class="kpi">
-    <mat-icon>shopping_cart</mat-icon>
-    <div>
-      <span class="kpi-label">Compras totales</span>
-      <span class="kpi-value">{{ compras().length }}</span>
-    </div>
-  </mat-card>
-
-  <mat-card class="kpi">
-    <mat-icon>group</mat-icon>
-    <div>
-      <span class="kpi-label">Clientes</span>
-      <span class="kpi-value">{{ clientes().length }}</span>
-    </div>
-  </mat-card>
-</div>
-
-<div class="panels">
-  <mat-card class="panel">
-    <div class="panel-head">
-      <h2>Stock bajo (≤ {{ UMBRAL_STOCK }})</h2>
-      <a mat-button color="primary" routerLink="/productos">Ver productos</a>
-    </div>
-    @if (stockBajo().length === 0) {
-      <p class="muted">Todo el inventario está en buen nivel. 👍</p>
-    } @else {
-      <ul class="stock-list">
-        @for (p of stockBajo(); track p.id) {
-          <li>
-            <span>{{ p.nombre }}</span>
-            <span class="stock-badge">{{ p.stock }}</span>
-          </li>
-        }
-      </ul>
-    }
-  </mat-card>
-
-  <mat-card class="panel">
-    <div class="panel-head">
-      <h2>Últimas compras</h2>
-      <a mat-button color="primary" routerLink="/compras">Ver todas</a>
-    </div>
-    @if (ultimasCompras().length === 0) {
-      <p class="muted">Aún no hay compras.</p>
-    } @else {
-      <div class="recent-list">
-        @for (c of ultimasCompras(); track c.id) {
-          <a class="recent-item" [routerLink]="['/compras', c.id]">
-            <span class="recent-id">#{{ c.id }}</span>
-            <span class="recent-cliente">{{ c.clienteNombre }}</span>
-            <span class="recent-fecha">{{ c.fecha | date: 'dd/MM/yyyy' }}</span>
-            <span class="recent-total">{{ c.total | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
-          </a>
-        }
+    <!-- La ganancia solo llega si quien mira es administrador -->
+    @if (d.ganancia !== null) {
+      <div class="kpi-card">
+        <span class="kpi-icon"><mat-icon>trending_up</mat-icon></span>
+        <div class="kpi-value">{{ d.ganancia | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</div>
+        <div class="kpi-label">Ganancia estimada</div>
       </div>
     }
-  </mat-card>
-</div>
+
+    <div class="kpi-card">
+      <span class="kpi-icon"><mat-icon>receipt_long</mat-icon></span>
+      <div class="kpi-value">{{ d.n_ventas }}</div>
+      <div class="kpi-label">Ventas</div>
+    </div>
+
+    <div class="kpi-card">
+      <span class="kpi-icon"><mat-icon>group</mat-icon></span>
+      <div class="kpi-value">{{ d.n_clientes }}</div>
+      <div class="kpi-label">Clientes</div>
+    </div>
+  </div>
+
+  <!-- Gráfico + Top productos -->
+  <div class="mid-grid">
+    <div class="card chart-card">
+      <div class="card-head">
+        <div class="card-title">Ventas por día</div>
+        <div class="card-hint">{{ DIAS === 1 ? 'Hoy' : 'Últimos ' + DIAS + ' días' }}</div>
+      </div>
+      <div class="chart">
+        @for (dia of ventasPorDia(); track dia.key) {
+          <div class="bar-col">
+            @if (dia.destacado) {
+              <span class="bar-value">{{ dia.monto | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span>
+            }
+            <div class="bar" [class.bar--peak]="dia.destacado" [style.height.px]="dia.h"></div>
+            <span class="bar-label" [class.bar-label--peak]="dia.destacado">{{ dia.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card top-card">
+      <div class="card-head">
+        <div class="card-title">Top productos</div>
+        <a routerLink="/productos" class="link">Ver todo</a>
+      </div>
+      @if (d.top_productos.length === 0) {
+        <p class="muted">Aún no hay ventas registradas.</p>
+      } @else {
+        @for (p of d.top_productos; track p.id) {
+          <div class="top-item">
+            <span class="top-icon"><mat-icon>inventory_2</mat-icon></span>
+            <div class="top-meta">
+              <div class="top-name">{{ p.nombre }}</div>
+              <div class="top-sub">{{ p.unidades }} uds vendidas</div>
+            </div>
+            <div class="top-monto">{{ p.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Stock bajo -->
+  @if (d.stock_bajo.length > 0) {
+    <div class="card stock-card">
+      <div class="card-head card-head--pad">
+        <div class="card-title">
+          <mat-icon class="warn-icon">warning</mat-icon>
+          Productos por agotarse
+        </div>
+        <a routerLink="/productos" class="link">Ver inventario</a>
+      </div>
+      <div class="stock-chips">
+        @for (p of d.stock_bajo; track p.id) {
+          <span class="stock-chip" [class.agotado]="p.stock === 0">
+            {{ p.nombre }}
+            <strong>{{ p.stock }}</strong>
+          </span>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Ventas recientes -->
+  <div class="card">
+    <div class="card-head card-head--pad">
+      <div class="card-title">Ventas recientes</div>
+      <a routerLink="/ventas" class="link">Ver todas</a>
+    </div>
+
+    @if (d.ultimas_ventas.length === 0) {
+      <p class="muted empty">Aún no hay ventas.</p>
+    } @else {
+      <div class="table-scroll">
+        <div class="table">
+          <div class="tr th">
+            <div>Folio</div>
+            <div>Cliente</div>
+            <div>Fecha</div>
+            <div>Estado</div>
+            <div>Total</div>
+          </div>
+          @for (v of d.ultimas_ventas; track v.id) {
+            <a class="tr" [routerLink]="['/ventas', v.id]">
+              <div class="folio">#V-{{ v.id }}</div>
+              <div class="ellipsis">{{ v.cliente_nombre }}</div>
+              <div class="muted">{{ v.fecha | date: 'dd MMM yyyy' }}</div>
+              <div>
+                <span class="estado-chip" [class]="'estado-' + v.estado">
+                  {{ estadoMeta[v.estado].label }}
+                </span>
+              </div>
+              <div class="total">{{ v.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</div>
+            </a>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}

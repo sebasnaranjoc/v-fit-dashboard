@@ -44,16 +44,16 @@ $vfit-teal: (
 );
 
 $vfit-lime: (
-  50: #f9ffe1,
-  100: #f0ffb3,
-  200: #e6ff80,
-  300: #dcff4d,
-  400: #d5ff26,
-  500: #cfff0d,
-  600: #b6e800,
-  700: #9bc400,
-  800: #80a300,
-  900: #567000,
+  50: #f2fbe0,
+  100: #e3f6b8,
+  200: #cfee85,
+  300: #b8e353,
+  400: #a5db2c,
+  500: #96d700,
+  600: #85c000,
+  700: #6fa300,
+  800: #588200,
+  900: #3d5b00,
   A100: #ffffff,
   A200: #f4ffcc,
   A400: #eaff99,
@@ -81,7 +81,7 @@ $vfit-accent: mat.define-palette($vfit-lime, 500);
 $vfit-warn: mat.define-palette(mat.$red-palette);
 
 $vfit-typography: mat.define-typography-config(
-  $font-family: 'Inter, Roboto, "Helvetica Neue", sans-serif',
+  $font-family: 'Manrope, system-ui, "Helvetica Neue", sans-serif',
 );
 
 $vfit-theme: mat.define-light-theme(
@@ -98,23 +98,64 @@ $vfit-theme: mat.define-light-theme(
 
 @include mat.all-component-themes($vfit-theme);
 
-/* ---- Tokens de marca reutilizables ---- */
+/* ---- Tokens de marca reutilizables (alineados con el mockup V-Fit) ---- */
 :root {
   --brand: #0197b2;
-  --brand-dark: #017a99;
-  --brand-soft: #e0f3f6;
-  --lime: #cfff0d;
-  --lime-soft: #f2ffb8;
-  --ink: #16181d;
-  --muted: #6b7280;
+  --brand-dark: #016e85;
+  --brand-2: #02a9c4;
+  --brand-soft: #e9f7fa;
+  --brand-soft-2: #cdeff5;
+  --lime: #96d700;
+  --lime-soft: #edf7da;
+  --lime-ink: #4e8a00;
+  --ink: #101828;
+  --ink-2: #344054;
+  --muted: #667085;
+  --muted-2: #98a2b3;
   --surface: #ffffff;
-  --bg: #f4f6f8;
-  --line: #eceef1;
+  --bg: #f5f8f9;
+  --line: #e7eaee;
+  --line-soft: #f2f4f6;
   --radius: 16px;
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06),
-    0 1px 3px rgba(16, 24, 40, 0.08);
+  --radius-sm: 12px;
+  --font-display: "Sora", system-ui, sans-serif;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
   --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --shadow-brand: 0 2px 8px rgba(1, 151, 178, 0.3);
+}
+
+/* ---- Iconografía: Material Symbols Rounded (look del mockup) ---- */
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Reusar la fuente redondeada en los <mat-icon> ligature de Material */
+.mat-icon,
+.material-icons {
+  font-family: "Material Symbols Rounded", "Material Icons" !important;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* Titulares con la display font */
+h1,
+h2,
+h3,
+.vf-display {
+  font-family: var(--font-display);
 }
 
 /* ---- Base ---- */
@@ -125,10 +166,90 @@ body {
 
 body {
   margin: 0;
-  font-family: Inter, Roboto, "Helvetica Neue", sans-serif;
+  font-family: Manrope, system-ui, "Helvetica Neue", sans-serif;
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6dde1;
+  border-radius: 8px;
+  border: 3px solid var(--bg);
+}
+
+/* ---- Encabezado de página (patrón del mockup) ---- */
+.vf-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--ink);
+  }
+  .vf-subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+}
+
+/* ---- Chip de estado ---- */
+.vf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.vf-chip--ok {
+  background: var(--lime-soft);
+  color: var(--lime-ink);
+}
+.vf-chip--warn {
+  background: #fff4e5;
+  color: #b26a00;
+}
+.vf-chip--danger {
+  background: #fdecec;
+  color: #c0392b;
+}
+
+/* ---- Botón primario de marca (para HTML plano) ---- */
+.vf-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 11px;
+  border: none;
+  background: var(--brand);
+  color: #fff;
+  font-family: Manrope, sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow-brand);
+  transition: filter 0.15s ease;
+
+  &:hover {
+    filter: brightness(1.06);
+  }
 }
 
 /* Cartas más suaves y modernas */

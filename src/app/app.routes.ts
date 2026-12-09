@@ -1,10 +1,21 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
+import { adminGuard, authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
+    // El login va FUERA del layout (no hay menú antes de saber quién eres) y
+    // antes del comodín '**', que si no lo absorbería en un bucle.
+    path: 'login',
+    title: 'Entrar · V-Fit',
+    loadComponent: () =>
+      import('./features/login/login.component').then((m) => m.LoginComponent),
+  },
+  {
     path: '',
     component: MainLayoutComponent,
+    // Un solo guard en el padre protege todas las pantallas de dentro.
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
@@ -48,24 +59,55 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'compras',
-        title: 'Compras · V-Fit',
+        path: 'ventas',
+        title: 'Ventas · V-Fit',
         loadComponent: () =>
-          import('./features/compras/compra-list.component').then(
-            (m) => m.CompraListComponent
+          import('./features/ventas/venta-list.component').then(
+            (m) => m.VentaListComponent
           ),
       },
       {
-        path: 'compras/:id',
-        title: 'Detalle de compra · V-Fit',
+        path: 'ventas/:id',
+        title: 'Detalle de venta · V-Fit',
         loadComponent: () =>
-          import('./features/compras/compra-detail.component').then(
-            (m) => m.CompraDetailComponent
+          import('./features/ventas/venta-detail.component').then(
+            (m) => m.VentaDetailComponent
+          ),
+      },
+      // Las rutas viejas /compras seguían en marcadores y enlaces guardados.
+      { path: 'compras', redirectTo: 'ventas', pathMatch: 'full' },
+      { path: 'compras/:id', redirectTo: 'ventas/:id' },
+      {
+        path: 'usuarios',
+        title: 'Usuarios · V-Fit',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/usuarios/usuario-list.component').then(
+            (m) => m.UsuarioListComponent
+          ),
+      },
+      {
+        path: 'proveedores',
+        title: 'Proveedores · V-Fit',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/proveedores/proveedor-list.component').then(
+            (m) => m.ProveedorListComponent
+          ),
+      },
+      {
+        path: 'cuentas',
+        title: 'Cuentas · V-Fit',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/cuentas/cuentas.component').then(
+            (m) => m.CuentasComponent
           ),
       },
       {
         path: 'metodos-pago',
         title: 'Métodos de pago · V-Fit',
+        canActivate: [adminGuard],
         loadComponent: () =>
           import('./features/metodos-pago/metodo-pago-list.component').then(
             (m) => m.MetodoPagoListComponent

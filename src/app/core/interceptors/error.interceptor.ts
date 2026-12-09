@@ -12,6 +12,15 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
+      // Los 401 los gestiona authInterceptor (cierra sesión y va al login).
+      // Sin esta excepción saldrían dos avisos por el mismo error, y además
+      // al arrancar sin sesión se vería un "Sesión no válida" antes incluso
+      // del formulario de login. El 401 del propio login sí se muestra: ahí
+      // el mensaje es "Correo o contraseña incorrectos" y hace falta leerlo.
+      const esLogin = req.url.includes('/auth/login');
+      if (error.status === 401 && !esLogin) {
+        return throwError(() => error);
+      }
       notifier.error(buildMessage(error));
       return throwError(() => error);
     })

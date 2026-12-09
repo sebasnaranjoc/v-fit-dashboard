@@ -1,0 +1,173 @@
+/* Directorio en tarjetas: es una agenda, no una tabla de cuentas. */
+
+.buscador {
+  flex: 1 1 320px;
+  max-width: 420px;
+
+  mat-icon[matPrefix] {
+    margin-right: 8px;
+    color: var(--muted);
+  }
+}
+
+.conteo {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--brand-soft-2);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Archivado: sigue visible pero claramente en segundo plano. */
+  &.archivada {
+    background: var(--line-soft);
+    opacity: 0.72;
+  }
+}
+
+.tarjeta-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+}
+
+.identidad {
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.tag-archivado {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fee4e2;
+  color: #b42318;
+  font-weight: 600;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.dato {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  min-width: 0;
+
+  mat-icon {
+    flex: none;
+    font-size: 17px;
+    height: 17px;
+    width: 17px;
+    color: var(--muted-2);
+  }
+
+  /* Teléfono y correo son enlaces reales: marcan o abren el cliente de correo. */
+  a {
+    color: var(--brand-dark);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sin-datos {
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--muted-2);
+}
+
+.notas {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--brand-soft-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--brand-soft);
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.tarjeta-vacia {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+
+  button {
+    margin-top: 6px;
+  }
+}

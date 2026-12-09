@@ -40,6 +40,13 @@
         <button mat-icon-button matTooltip="Editar" (click)="editar(m)">
           <mat-icon>edit</mat-icon>
         </button>
+        <button
+          mat-icon-button
+          [matTooltip]="m.activo ? 'Desactivar' : 'Activar'"
+          (click)="alternarActivo(m)"
+        >
+          <mat-icon>{{ m.activo ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+        </button>
         <button mat-icon-button matTooltip="Eliminar" color="warn" (click)="eliminar(m)">
           <mat-icon>delete</mat-icon>
         </button>

@@ -1,0 +1,440 @@
+<div class="page-header">
+  <div>
+    <h1>Cuentas</h1>
+    <p class="subtitle">
+      Cierre de cada {{ palabraPeriodo() }}: lo que entró, lo que se pagó, lo que se ahorró y lo
+      que queda libre
+    </p>
+  </div>
+  <button mat-stroked-button type="button" (click)="configurarConceptos()">
+    <mat-icon>tune</mat-icon>
+    Conceptos {{ esSemanal() ? 'semanales' : 'mensuales' }}
+  </button>
+</div>
+
+<!-- ===== Semanal / Mensual ===== -->
+<div class="vista-toggle" role="tablist">
+  <button
+    type="button"
+    role="tab"
+    [class.activa]="esSemanal()"
+    [attr.aria-selected]="esSemanal()"
+    (click)="cambiarVista('semanal')"
+  >
+    <mat-icon>date_range</mat-icon> Cierre semanal
+  </button>
+  <button
+    type="button"
+    role="tab"
+    [class.activa]="!esSemanal()"
+    [attr.aria-selected]="!esSemanal()"
+    (click)="cambiarVista('mensual')"
+  >
+    <mat-icon>calendar_month</mat-icon> Cierre mensual
+  </button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (detalle(); as d) {
+  <!-- ===== Selector de periodo ===== -->
+  <div class="periodo-bar">
+    <button mat-icon-button type="button" (click)="mover(-1)" [matTooltip]="(esSemanal() ? 'Semana' : 'Mes') + ' anterior'">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <div class="periodo-centro">
+      <span class="periodo-titulo">{{ titulo() }}</span>
+      <span class="periodo-sub">
+        <span [class]="chipEstado(d.estado)">
+          <mat-icon>{{ estadoMeta[d.estado].icon }}</mat-icon>
+          {{ estadoMeta[d.estado].label }}
+        </span>
+        @if (d.cerrado_en) {
+          <span class="muted">el {{ d.cerrado_en | date: "d 'de' MMMM, h:mm a" }}</span>
+        }
+        @if (!esSemanal()) {
+          <span class="muted">· ventas del {{ textoSemanaCorta(d.ventas_desde, d.ventas_hasta) }}</span>
+        }
+        @if (d.es_actual) {
+          <span class="chip-actual">{{ esSemanal() ? 'Esta semana' : 'Este mes' }}</span>
+        }
+      </span>
+    </div>
+    <button mat-icon-button type="button" (click)="mover(1)" [matTooltip]="(esSemanal() ? 'Semana' : 'Mes') + ' siguiente'">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+    @if (!d.es_actual) {
+      <button mat-button type="button" class="btn-hoy" (click)="irAHoy()">
+        <mat-icon>today</mat-icon> Ir a {{ esSemanal() ? 'esta semana' : 'este mes' }}
+      </button>
+    }
+  </div>
+
+  <!-- ===== Avisos ===== -->
+  @if (editable() && conceptosSugeridos().length) {
+    <div class="aviso aviso-info">
+      <mat-icon>auto_awesome</mat-icon>
+      <p>
+        Copiamos los valores {{ esSemanal() ? 'de la semana anterior' : 'del mes anterior' }} en
+        <strong>{{ conceptosSugeridos().join(', ') }}</strong>. Revísalos y corrige los que hayan
+        cambiado; no se guardan hasta que pulses <strong>Guardar</strong> o <strong>Cerrar</strong>.
+      </p>
+    </div>
+  }
+  @if (d.ventas_cambiaron) {
+    <div class="aviso aviso-alerta">
+      <mat-icon>sync_problem</mat-icon>
+      <p>
+        Después de cerrar cambiaron las ventas de este periodo (se canceló o se registró alguna).
+        Este cierre muestra las ventas como estaban al cerrarlo; si quieres actualizarlo,
+        reábrelo y ciérralo de nuevo.
+      </p>
+    </div>
+  }
+  @if (d.ventas.lineas_sin_costo > 0) {
+    <div class="aviso aviso-alerta">
+      <mat-icon>info</mat-icon>
+      <p>
+        {{ d.ventas.lineas_sin_costo }} producto(s) vendido(s) en este periodo no tienen
+        <strong>precio de compra</strong>: su ganancia aparece más alta de lo real.
+      </p>
+    </div>
+  }
+
+  <div class="cuentas-grid">
+    <!-- ================= Columna izquierda ================= -->
+    <div class="col-main">
+      <!-- 1. Lo que entró -->
+      <section class="card">
+        <h2><span class="paso">1</span> Lo que entró</h2>
+        <p class="card-nota">
+          @if (esSemanal()) {
+            Calculado con las ventas registradas en el sistema (sin las canceladas).
+          } @else {
+            Es la suma de las ventas de sus semanas, del
+            <strong>{{ textoSemanaCorta(d.ventas_desde, d.ventas_hasta) }}</strong>. Cada semana
+            cuenta en el mes en que termina (su domingo), así el mes siempre cuadra con sus semanas.
+          }
+        </p>
+        <div class="kpis">
+          <div class="kpi">
+            <span class="kpi-label">Ventas</span>
+            <span class="kpi-value">{{ d.ventas.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span>
+            <span class="kpi-sub">{{ d.ventas.n_ventas }} venta(s)</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Costo de la mercancía</span>
+            <span class="kpi-value">{{ d.ventas.costo | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span>
+            <span class="kpi-sub">lo que costaron los productos vendidos</span>
+          </div>
+          <div class="kpi kpi-destacado">
+            <span class="kpi-label">Ganancia en ventas</span>
+            <span class="kpi-value">{{ d.ventas.ganancia_bruta | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span>
+            <span class="kpi-sub">antes de pagar gastos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Lo que se pagó -->
+      <section class="card">
+        <h2>
+          <span class="paso">2</span>
+          {{ esSemanal() ? 'Gastos de la semana' : 'Pagos mensuales' }}
+        </h2>
+        <p class="card-nota">
+          @if (editable() && esSemanal()) {
+            Escribe cuánto se pagó en cada concepto. Se descuenta de la ganancia de esta semana. Si
+            un concepto tiene varios pagos (por ejemplo dos sueldos), usa <strong>Agregar otro</strong>.
+          } @else if (editable()) {
+            Solo lo que se paga <strong>una vez al mes</strong>. Lo que se pagó cada semana no se
+            escribe aquí: ya está descontado de la ganancia de cada semana (ver abajo).
+          } @else {
+            Este periodo está cerrado. Para cambiar algo, reábrelo.
+          }
+        </p>
+
+        @if (borrador().length === 0) {
+          <div class="vacio">
+            <mat-icon>playlist_add</mat-icon>
+            <p>No hay conceptos {{ esSemanal() ? 'semanales' : 'mensuales' }} activos.</p>
+            <button mat-stroked-button type="button" (click)="configurarConceptos()">Configurar conceptos</button>
+          </div>
+        }
+
+        <div class="grupos">
+          @for (g of borrador(); track g.concepto.id) {
+            <div class="grupo" [class.grupo-ahorro]="g.concepto.es_ahorro">
+              <div class="grupo-head">
+                <span class="grupo-nombre">
+                  {{ g.concepto.nombre }}
+                  @if (g.concepto.es_ahorro) {
+                    <span class="tag tag-ahorro" matTooltip="No se resta como gasto: es plata que se aparta">Ahorro</span>
+                  }
+                  @if (g.sugerido && editable()) {
+                    <span class="tag tag-sugerido">Sugerido</span>
+                  }
+                  @if (!g.concepto.activo) {
+                    <span class="tag">Inactivo</span>
+                  }
+                </span>
+                <span class="grupo-subtotal">
+                  {{ subtotales().get(g.concepto.id) ?? 0 | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                </span>
+              </div>
+
+              @for (l of g.lineas; track i; let i = $index) {
+                <div class="linea">
+                  <label class="campo-monto">
+                    <span class="prefijo">$</span>
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      placeholder="0"
+                      [value]="formatoMonto(l.monto)"
+                      [disabled]="!editable()"
+                      [attr.aria-label]="'Monto de ' + g.concepto.nombre"
+                      (input)="cambiarMonto(g.concepto.id, i, $any($event.target).value)"
+                    />
+                  </label>
+                  <input
+                    class="campo-detalle"
+                    type="text"
+                    maxlength="200"
+                    placeholder="Detalle (opcional)"
+                    [value]="l.descripcion"
+                    [disabled]="!editable()"
+                    [attr.aria-label]="'Detalle de ' + g.concepto.nombre"
+                    (input)="cambiarDescripcion(g.concepto.id, i, $any($event.target).value)"
+                  />
+                  @if (editable() && (g.lineas.length > 1 || l.monto || l.descripcion)) {
+                    <button mat-icon-button type="button" class="btn-quitar" matTooltip="Quitar" (click)="quitarLinea(g.concepto.id, i)">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (editable()) {
+                <button mat-button type="button" class="btn-agregar" (click)="agregarLinea(g.concepto.id)">
+                  <mat-icon>add</mat-icon> Agregar otro
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- 3. (mensual) Las semanas del mes -->
+      @if (!esSemanal()) {
+        <section class="card">
+          <h2><span class="paso">3</span> Semanas de este mes</h2>
+          <p class="card-nota">
+            Lo que dejó cada semana después de sus gastos y ahorros. El mes suma estas filas y
+            luego descuenta los pagos mensuales. Para cerrar el mes, todas tienen que estar cerradas.
+          </p>
+          <div class="tbl-scroll">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Semana</th>
+                <th>Estado</th>
+                <th class="num">Ventas</th>
+                <th class="num">Ganancia</th>
+                <th class="num">Gastos</th>
+                <th class="num">Ahorro</th>
+                <th class="num">Quedó libre</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of d.semanas; track s.fecha_inicio) {
+                <tr>
+                  <td>{{ textoSemanaCorta(s.fecha_inicio, s.fecha_fin) }}</td>
+                  <td>
+                    <span [class]="chipEstado(s.estado)">
+                      <mat-icon>{{ estadoMeta[s.estado].icon }}</mat-icon>
+                      {{ estadoMeta[s.estado].label }}
+                    </span>
+                  </td>
+                  <td class="num">{{ s.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num">{{ s.ganancia_bruta | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num">{{ s.gastos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num">{{ s.ahorro | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num libre-celda" [class.negativo]="num(s.disponible) < 0">
+                    {{ s.disponible | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                  </td>
+                  <td class="num">
+                    <button mat-button type="button" (click)="abrirSemana(s.fecha_inicio)">
+                      {{ s.estado === 'cerrado' ? 'Ver' : 'Ir a cerrar' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+            @if (totalSemanas(); as ts) {
+              <tfoot>
+                <tr>
+                  <td colspan="2">Total de las semanas</td>
+                  <td class="num">{{ ts.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num">{{ ts.ganancia | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num">{{ ts.gastos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num">{{ ts.ahorro | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="num libre-celda" [class.negativo]="ts.disponible < 0">
+                    {{ ts.disponible | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                  </td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            }
+          </table>
+          </div>
+        </section>
+      }
+
+      <!-- Notas -->
+      <section class="card">
+        <h2><mat-icon class="h2-icon">sticky_note_2</mat-icon> Notas</h2>
+        <textarea
+          class="notas"
+          rows="3"
+          placeholder="Algo para recordar de este cierre (opcional)"
+          [value]="notas()"
+          [disabled]="!editable()"
+          (input)="cambiarNotas($any($event.target).value)"
+        ></textarea>
+      </section>
+    </div>
+
+    <!-- ================= Columna derecha: resumen ================= -->
+    <aside class="col-resumen">
+      @if (totales(); as t) {
+        <section class="card resumen">
+          <h2>Resumen {{ esSemanal() ? 'de la semana' : 'del mes' }}</h2>
+
+          <div class="renglones">
+            @for (r of renglones(); track r.label + r.nota) {
+              <div [class]="'renglon renglon-' + r.tipo">
+                <span class="renglon-label">
+                  {{ r.label }}
+                  @if (r.nota) {
+                    <span class="renglon-nota">{{ r.nota }}</span>
+                  }
+                </span>
+                <span class="renglon-monto">
+                  @if (r.tipo === 'resta') { − }
+                  {{ r.monto | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                </span>
+              </div>
+            }
+          </div>
+
+          <div class="libre" [class.negativo]="t.disponible < 0">
+            <span class="libre-label">Te queda libre</span>
+            <span class="libre-valor">{{ t.disponible | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span>
+            @if (t.disponible < 0) {
+              <span class="libre-nota">Los gastos y el ahorro superan la ganancia en ventas.</span>
+            } @else if (t.ahorro > 0) {
+              <span class="libre-nota">
+                Además apartaste {{ t.ahorro | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} en ahorros.
+              </span>
+            }
+          </div>
+
+          <div class="mini-totales">
+            <div><span>Total gastos</span><strong>{{ t.gastos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong></div>
+            <div><span>Total ahorro</span><strong>{{ t.ahorro | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong></div>
+          </div>
+
+          <!-- Acciones -->
+          <div class="acciones">
+            @if (editable()) {
+              @if (sucio()) {
+                <span class="pendiente"><mat-icon>circle</mat-icon> Cambios sin guardar</span>
+              }
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                class="btn-cerrar"
+                [disabled]="guardando() || !!d.bloqueo_cierre"
+                (click)="cerrar()"
+              >
+                <mat-icon>lock</mat-icon> Cerrar {{ palabraPeriodo() }}
+              </button>
+              @if (d.bloqueo_cierre) {
+                <p class="bloqueo"><mat-icon>info</mat-icon> {{ d.bloqueo_cierre }}</p>
+              }
+              <button mat-stroked-button type="button" [disabled]="guardando() || !sucio()" (click)="guardar()">
+                <mat-icon>save</mat-icon> Guardar borrador
+              </button>
+            } @else {
+              <p class="cerrado-ok">
+                <mat-icon>verified</mat-icon>
+                {{ esSemanal() ? 'Semana cerrada' : 'Mes cerrado' }}. Los valores quedaron fijos.
+              </p>
+              <button mat-stroked-button type="button" [disabled]="guardando() || !!d.bloqueo_reapertura" (click)="reabrir()">
+                <mat-icon>lock_open</mat-icon> Reabrir para corregir
+              </button>
+              @if (d.bloqueo_reapertura) {
+                <p class="bloqueo"><mat-icon>info</mat-icon> {{ d.bloqueo_reapertura }}</p>
+              }
+            }
+          </div>
+        </section>
+      }
+    </aside>
+  </div>
+
+  <!-- ===== Historial ===== -->
+  <section class="card historial">
+    <h2>{{ esSemanal() ? 'Semanas anteriores' : 'Meses anteriores' }}</h2>
+    @if (historial().length === 0) {
+      <p class="card-nota">Todavía no hay cierres guardados. El primero aparecerá aquí.</p>
+    } @else {
+      <div class="tbl-scroll">
+        <table class="tbl tbl-click">
+          <thead>
+            <tr>
+              <th>{{ esSemanal() ? 'Semana' : 'Mes' }}</th>
+              <th>Estado</th>
+              <th class="num">Ventas</th>
+              <th class="num">Ganancia en ventas</th>
+              <th class="num">Gastos</th>
+              <th class="num">Ahorro</th>
+              <th class="num">Quedó libre</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (h of historial(); track h.id) {
+              <tr
+                [class.actual]="h.fecha_inicio === d.fecha_inicio"
+                tabindex="0"
+                (click)="abrirDelHistorial(h)"
+                (keydown.enter)="abrirDelHistorial(h)"
+              >
+                <td>
+                  {{ esSemanal() ? textoSemanaCorta(h.fecha_inicio, h.fecha_fin) : textoPeriodo('mensual', h.fecha_inicio, h.fecha_fin) }}
+                </td>
+                <td>
+                  <span [class]="chipEstado(h.estado)">
+                    <mat-icon>{{ estadoMeta[h.estado].icon }}</mat-icon>
+                    {{ estadoMeta[h.estado].label }}
+                  </span>
+                </td>
+                <td class="num">{{ h.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                <td class="num">{{ h.ganancia_bruta | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                <td class="num">{{ h.gastos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                <td class="num">{{ h.ahorro | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                <td class="num libre-celda" [class.negativo]="num(h.disponible) < 0">
+                  {{ h.disponible | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

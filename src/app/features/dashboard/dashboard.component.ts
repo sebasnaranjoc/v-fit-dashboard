@@ -5,13 +5,22 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatButtonModule } from '@angular/material/button';
-import { forkJoin } from 'rxjs';
 
-import { Cliente, Compra, Producto } from '../../core/models';
-import { ClienteService } from '../../core/services/cliente.service';
-import { CompraService } from '../../core/services/compra.service';
-import { ProductoService } from '../../core/services/producto.service';
+import { ESTADO_META, ResumenDashboard } from '../../core/models';
+import { ReporteService } from '../../core/services/reporte.service';
+import { AuthService } from '../../core/services/auth.service';
 
+/**
+ * Pantalla de inicio.
+ *
+ * Antes este componente descargaba TODAS las ventas, TODOS los clientes y
+ * TODOS los productos, y recorría las ventas cuatro veces en JavaScript para
+ * sacar los KPIs, el gráfico, el top y las recientes.
+ *
+ * Ahora hace UNA petición a /reportes/dashboard y PostgreSQL devuelve los
+ * totales ya agregados. Aquí solo queda la parte visual: escalar las barras
+ * del gráfico al alto del contenedor.
+ */
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -28,65 +37,54 @@ import { ProductoService } from '../../core/services/producto.service';
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent implements OnInit {
-  private readonly compraService = inject(CompraService);
-  private readonly clienteService = inject(ClienteService);
-  private readonly productoService = inject(ProductoService);
+  private readonly reporteService = inject(ReporteService);
+  private readonly auth = inject(AuthService);
 
   readonly loading = signal(false);
-  readonly compras = signal<Compra[]>([]);
-  readonly clientes = signal<Cliente[]>([]);
-  readonly productos = signal<Producto[]>([]);
+  readonly datos = signal<ResumenDashboard | null>(null);
 
-  readonly UMBRAL_STOCK = 5;
+  readonly estadoMeta = ESTADO_META;
+  readonly hoy = new Date();
 
-  /** Ingresos = suma de los totales de todas las compras. */
-  readonly ingresos = computed(() =>
-    this.compras().reduce((acc, c) => acc + Number(c.total), 0)
-  );
+  /**
+   * Días que cubre el gráfico de barras.
+   *
+   * Un empleado solo ve el día de hoy: el backend recorta el rango de todas
+   * formas, así que se pide 1 para no enseñar seis barras vacías.
+   */
+  readonly DIAS = this.auth.esAdmin() ? 7 : 1;
 
-  /** Ganancia estimada = suma de (venta - costo) * cantidad por línea. */
-  readonly ganancia = computed(() =>
-    this.compras().reduce((acc, c) => {
-      const g = c.detalles.reduce(
-        (s, d) =>
-          s + (Number(d.precio_unitario) - Number(d.costo_unitario)) * d.cantidad,
-        0
-      );
-      return acc + g;
-    }, 0)
-  );
+  /**
+   * Barras del gráfico: el backend ya trae un punto por día (incluidos los
+   * días sin ventas). Aquí solo calculamos la altura en píxeles y la etiqueta.
+   */
+  readonly ventasPorDia = computed(() => {
+    const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    const puntos = this.datos()?.ventas_por_dia ?? [];
+    const montos = puntos.map((p) => Number(p.monto));
+    const max = Math.max(1, ...montos);
 
-  readonly stockBajo = computed(() =>
-    this.productos().filter((p) => p.activo && p.stock <= this.UMBRAL_STOCK)
-  );
-
-  private readonly clienteMap = computed(() => {
-    const map = new Map<number, string>();
-    this.clientes().forEach((c) => map.set(c.id, c.nombre));
-    return map;
+    return puntos.map((p, i) => {
+      const monto = montos[i];
+      // 'yyyy-mm-dd' -> Date local (con new Date(str) se interpretaría UTC
+      // y el día podría correrse uno hacia atrás).
+      const [anio, mes, dia] = p.fecha.split('-').map(Number);
+      const fecha = new Date(anio, mes - 1, dia);
+      return {
+        key: p.fecha,
+        label: dias[fecha.getDay()],
+        monto,
+        h: Math.max(6, Math.round((monto / max) * 150)),
+        destacado: monto === max && monto > 0,
+      };
+    });
   });
-
-  readonly ultimasCompras = computed(() =>
-    [...this.compras()]
-      .sort((a, b) => b.id - a.id)
-      .slice(0, 5)
-      .map((c) => ({
-        ...c,
-        clienteNombre: this.clienteMap().get(c.cliente_id) ?? `#${c.cliente_id}`,
-      }))
-  );
 
   ngOnInit(): void {
     this.loading.set(true);
-    forkJoin({
-      compras: this.compraService.listar(),
-      clientes: this.clienteService.listar(),
-      productos: this.productoService.listar(0, 500),
-    }).subscribe({
-      next: ({ compras, clientes, productos }) => {
-        this.compras.set(compras);
-        this.clientes.set(clientes);
-        this.productos.set(productos);
+    this.reporteService.dashboard(this.DIAS).subscribe({
+      next: (datos) => {
+        this.datos.set(datos);
         this.loading.set(false);
       },
       error: () => this.loading.set(false),

@@ -11,6 +11,7 @@ import { forkJoin } from 'rxjs';
 import { Categoria, Producto } from '../../core/models';
 import { CategoriaService } from '../../core/services/categoria.service';
 import { ProductoService } from '../../core/services/producto.service';
+import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import {
   ConfirmDialogComponent,
@@ -37,23 +38,27 @@ export class ProductoListComponent implements OnInit {
   private readonly categoriaService = inject(CategoriaService);
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(NotificationService);
+  private readonly auth = inject(AuthService);
+
+  /** Solo el administrador ve el precio de compra y la ganancia. */
+  readonly verCostos = this.auth.esAdmin;
 
   readonly productos = signal<Producto[]>([]);
   readonly categorias = signal<Categoria[]>([]);
   readonly loading = signal(false);
-  readonly columns = [
-    'nombre',
-    'categoria',
-    'compra',
-    'venta',
-    'ganancia',
-    'stock',
-    'activo',
-    'acciones',
-  ];
+  /**
+   * Las columnas dependen del rol: sin precio de compra no hay ganancia que
+   * mostrar. Es un computed porque mat-table necesita saber la estructura
+   * antes de tener datos.
+   */
+  readonly columns = computed(() =>
+    this.verCostos()
+      ? ['nombre', 'categoria', 'compra', 'venta', 'ganancia', 'stock', 'activo', 'acciones']
+      : ['nombre', 'categoria', 'venta', 'stock', 'activo', 'acciones']
+  );
 
   ganancia(p: Producto): number {
-    return Number(p.precio_venta) - Number(p.precio_compra);
+    return Number(p.precio_venta) - Number(p.precio_compra ?? 0);
   }
 
   private readonly categoriaMap = computed(() => {
@@ -89,6 +94,24 @@ export class ProductoListComponent implements OnInit {
     this.abrirForm(null);
   }
 
+  /**
+   * Activa o desactiva el producto sin borrarlo.
+   *
+   * Un producto que ya se vendió NO se puede eliminar: sus líneas de venta
+   * guardan el precio y el costo históricos, y el backend responde 409.
+   * Desactivarlo es la forma correcta de sacarlo del catálogo.
+   */
+  alternarActivo(producto: Producto): void {
+    this.service
+      .actualizar(producto.id, { activo: !producto.activo })
+      .subscribe(() => {
+        this.notifier.success(
+          `"${producto.nombre}" ${producto.activo ? 'desactivado' : 'activado'}`
+        );
+        this.cargar();
+      });
+  }
+
   editar(producto: Producto): void {
     this.abrirForm(producto);
   }
@@ -118,7 +141,10 @@ export class ProductoListComponent implements OnInit {
   eliminar(producto: Producto): void {
     const data: ConfirmDialogData = {
       title: 'Eliminar producto',
-      message: `¿Eliminar "${producto.nombre}"?`,
+      message:
+        `¿Eliminar "${producto.nombre}"? Si ya aparece en alguna venta no se ` +
+        'podrá borrar (se perdería el histórico de precios); en ese caso ' +
+        'desactívalo.',
       danger: true,
       confirmText: 'Eliminar',
     };

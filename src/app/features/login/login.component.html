@@ -1,0 +1,73 @@
+<div class="pantalla">
+  <div class="tarjeta">
+    <!-- Marca: la misma del menú lateral, para que se reconozca la aplicación -->
+    <div class="marca">
+      <span class="marca-icono"><mat-icon>fitness_center</mat-icon></span>
+      <span class="marca-nombre">V-Fit<span class="marca-sub">Admin</span></span>
+    </div>
+
+    <h1>Inicia sesión</h1>
+    <p class="intro">Entra con el correo y la contraseña de tu cuenta.</p>
+
+    @if (entrando()) {
+      <mat-progress-bar mode="indeterminate" class="barra" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="entrar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Correo</mat-label>
+        <mat-icon matPrefix>mail</mat-icon>
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="tucorreo@ejemplo.com"
+        />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>Escribe tu correo</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>Ese correo no parece válido</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input
+          matInput
+          [type]="verPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        <button
+          matSuffix
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          (click)="verPassword.set(!verPassword())"
+        >
+          <mat-icon>{{ verPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Escribe tu contraseña</mat-error>
+        }
+      </mat-form-field>
+
+      @if (error()) {
+        <div class="aviso-error">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      <button class="vf-btn-primary entrar" type="submit" [disabled]="entrando()">
+        {{ entrando() ? 'Entrando…' : 'Entrar' }}
+      </button>
+    </form>
+
+    <p class="pie">
+      ¿Olvidaste tu contraseña? Pídele al administrador que te asigne una nueva.
+    </p>
+  </div>
+</div>

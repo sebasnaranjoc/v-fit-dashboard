@@ -1,17 +1,112 @@
-.page-header {
-  margin-bottom: 20px;
+:host {
+  display: block;
+  max-width: 1180px;
+  margin: 0 auto;
+  animation: screenIn 0.35s ease both;
+}
 
-  h1 {
-    margin: 0;
-    font-size: 1.6rem;
-    font-weight: 600;
+@keyframes screenIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
-  .subtitle {
-    margin: 4px 0 0;
-    color: rgba(0, 0, 0, 0.55);
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.vf-subtitle::first-letter {
+  text-transform: uppercase;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 15px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font: 600 14px Manrope, sans-serif;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+
+  mat-icon {
+    font-size: 19px;
+    height: 19px;
+    width: 19px;
+  }
+  &:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+}
+
+a.vf-btn-primary {
+  text-decoration: none;
+
+  mat-icon {
+    font-size: 20px;
+    height: 20px;
+    width: 20px;
+  }
+}
+
+/* ---- Tarjeta base ---- */
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+
+  &.card-head--pad {
+    margin: 0;
+    padding: 16px 22px;
+    border-bottom: 1px solid #eef1f3;
+  }
+}
+
+.card-title {
+  font-weight: 700;
+  font-size: 15.5px;
+}
+.card-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--brand-dark);
+  }
+}
+.muted {
+  color: var(--muted);
+}
+.empty {
+  padding: 22px;
+}
+
+/* ---- KPIs ---- */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -19,198 +114,293 @@
   margin-bottom: 20px;
 }
 
-.kpi {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 
   &:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
   }
+}
 
-  /* Icono dentro de una "pastilla" teal suave */
+.kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--brand-soft);
+  color: var(--brand);
+
   mat-icon {
-    font-size: 24px;
-    height: 44px;
-    width: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    background: var(--brand-soft);
-    color: var(--brand);
-  }
-
-  .kpi-label {
-    display: block;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-
-  .kpi-value {
-    display: block;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--ink);
+    font-size: 21px;
+    height: 21px;
+    width: 21px;
   }
 }
 
-/* KPI destacado: momento de marca en teal con acento lima */
-.kpi-primary {
-  background: linear-gradient(135deg, #0197b2, #015e73) !important;
-  border: none !important;
-  color: #fff;
-
-  mat-icon {
-    background: rgba(207, 255, 13, 0.22);
-    color: var(--lime);
-  }
-
-  .kpi-label {
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .kpi-value {
-    color: #fff;
-  }
+.kpi-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  margin-top: 14px;
+  color: var(--ink);
+}
+.kpi-label {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin-top: 2px;
 }
 
-.panels {
+/* ---- Fila media: gráfico + top productos ---- */
+.mid-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.6fr 1fr;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
-.panel {
-  padding: 20px;
+.chart-card,
+.top-card {
+  padding: 20px 22px;
+}
 
-  h2 {
-    margin: 0 0 12px;
-    font-size: 1.1rem;
+/* Gráfico de barras */
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 190px;
+  padding-top: 10px;
+}
+
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  position: relative;
+}
+
+.bar {
+  width: 100%;
+  max-width: 40px;
+  background: var(--brand-soft-2);
+  border-radius: 8px 8px 0 0;
+  transition: height 0.4s ease;
+
+  &.bar--peak {
+    background: linear-gradient(180deg, var(--brand), var(--brand-2));
+    box-shadow: 0 4px 12px rgba(1, 151, 178, 0.3);
+  }
+}
+
+.bar-value {
+  position: absolute;
+  top: -14px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11.5px;
+  color: var(--brand-dark);
+  white-space: nowrap;
+}
+
+.bar-label {
+  font-size: 12px;
+  color: var(--muted-2);
+  font-weight: 600;
+
+  &.bar-label--peak {
+    color: var(--brand-dark);
     font-weight: 700;
+  }
+}
+
+/* Top productos */
+.top-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.top-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--line-soft);
+  color: var(--brand);
+
+  mat-icon {
+    font-size: 20px;
+    height: 20px;
+    width: 20px;
+  }
+}
+
+.top-meta {
+  flex: 1;
+  min-width: 0;
+}
+.top-name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top-sub {
+  font-size: 12.5px;
+  color: var(--muted-2);
+}
+.top-monto {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ---- Tabla de ventas recientes ---- */
+.table-scroll {
+  overflow-x: auto;
+}
+.table {
+  min-width: 720px;
+}
+
+.tr {
+  display: grid;
+  grid-template-columns: 100px 1fr 110px 120px 120px;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 22px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+a.tr:hover {
+  background: #fafdfe;
+}
+
+.th {
+  border-top: none;
+  padding: 12px 22px;
+  background: #fafbfc;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.folio {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--brand-dark);
+}
+.total {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 900px) {
+  .mid-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Productos por agotarse ---------- */
+.stock-card {
+  margin-bottom: 20px;
+
+  .warn-icon {
+    font-size: 18px;
+    height: 18px;
+    width: 18px;
+    vertical-align: -3px;
+    margin-right: 6px;
+    color: #b54708;
+  }
+
+  .card-title {
     display: flex;
     align-items: center;
-    gap: 8px;
+  }
+}
 
-    /* Acento lima puntual */
-    &::before {
-      content: "";
-      width: 4px;
-      height: 16px;
-      border-radius: 4px;
-      background: var(--lime);
+.stock-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 22px 20px;
+}
+
+.stock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #fedf89;
+  border-radius: 999px;
+  background: #fff8ee;
+  color: #b54708;
+  font-size: 0.82rem;
+  font-weight: 500;
+
+  strong {
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #fedf89;
+    font-size: 0.78rem;
+  }
+
+  /* Sin unidades: no es "por agotarse", ya se agotó. */
+  &.agotado {
+    border-color: #fecdca;
+    background: #fff5f4;
+    color: #b42318;
+
+    strong {
+      background: #fecdca;
     }
   }
 }
 
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 12px;
+/* ---------- Estado de la venta en la tabla de recientes ---------- */
+.estado-chip {
+  display: inline-block;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.estado-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.estado-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.estado-count {
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-.muted {
-  color: rgba(0, 0, 0, 0.5);
-}
-
-.stock-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-
-  li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  }
-}
-
-.stock-badge {
-  background: #fdecea;
-  color: #c62828;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-weight: 700;
-  font-size: 0.8rem;
-}
-
-.recent-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.recent-item {
-  display: grid;
-  grid-template-columns: 50px 1fr 110px 110px;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 4px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  text-decoration: none;
-  color: inherit;
-  transition: background 0.15s;
-
-  &:hover {
-    background: var(--brand-soft);
-  }
-}
-
-.recent-id {
-  font-weight: 700;
-  color: var(--brand);
-}
-
-.recent-fecha {
-  color: rgba(0, 0, 0, 0.55);
-  font-size: 0.85rem;
-}
-
-.recent-total {
-  text-align: right;
-  font-weight: 600;
-}
-
-@media (max-width: 800px) {
-  .panels {
-    grid-template-columns: 1fr;
-  }
-  .recent-item {
-    grid-template-columns: 40px 1fr auto;
-  }
-  .recent-fecha,
-  .recent-total {
-    display: none;
-  }
-}
+.estado-pendiente { background: #fff4e5; color: #b54708; }
+.estado-pagado    { background: var(--lime-soft); color: var(--lime-ink); }
+.estado-enviado   { background: var(--brand-soft); color: var(--brand-dark); }
+.estado-entregado { background: #e7f6ec; color: #05603a; }
+.estado-cancelado { background: #fee4e2; color: #b42318; }

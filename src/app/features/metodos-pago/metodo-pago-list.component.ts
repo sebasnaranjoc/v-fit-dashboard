@@ -65,6 +65,21 @@ export class MetodoPagoListComponent implements OnInit {
       });
   }
 
+  /**
+   * Activa o desactiva el método sin borrarlo.
+   *
+   * Es la alternativa a eliminar cuando ya tiene ventas: desaparece del
+   * formulario de nueva venta, pero el histórico sigue cuadrando.
+   */
+  alternarActivo(metodo: MetodoPago): void {
+    this.service.actualizar(metodo.id, { activo: !metodo.activo }).subscribe(() => {
+      this.notifier.success(
+        `"${metodo.nombre}" ${metodo.activo ? 'desactivado' : 'activado'}`
+      );
+      this.cargar();
+    });
+  }
+
   editar(metodo: MetodoPago): void {
     this.dialog
       .open(MetodoPagoFormComponent, { data: metodo })
@@ -81,7 +96,9 @@ export class MetodoPagoListComponent implements OnInit {
   eliminar(metodo: MetodoPago): void {
     const data: ConfirmDialogData = {
       title: 'Eliminar método de pago',
-      message: `¿Eliminar "${metodo.nombre}"? No podrás eliminarlo si ya tiene compras asociadas.`,
+      message:
+        `¿Eliminar "${metodo.nombre}"? Si ya tiene ventas asociadas no se ` +
+        'podrá borrar; en ese caso desactívalo.',
       danger: true,
       confirmText: 'Eliminar',
     };

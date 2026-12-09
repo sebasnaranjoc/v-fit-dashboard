@@ -1,0 +1,76 @@
+.rol-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  mat-icon {
+    font-size: 16px;
+    height: 16px;
+    width: 16px;
+  }
+}
+
+/* El administrador se distingue de un vistazo: es quien lo puede todo. */
+.rol-admin {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.rol-empleado {
+  background: var(--line-soft);
+  color: var(--ink-2);
+}
+
+.chip-activo {
+  background: var(--lime-soft);
+  color: var(--lime-ink);
+}
+
+.chip-inactivo {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.tag-yo {
+  margin-left: 7px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.muted-cell {
+  color: var(--muted);
+}
+
+.fila-inactiva {
+  opacity: 0.55;
+}
+
+.nota-admin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--brand-soft-2);
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-size: 0.86rem;
+
+  mat-icon {
+    flex: none;
+    font-size: 19px;
+    height: 19px;
+    width: 19px;
+  }
+}

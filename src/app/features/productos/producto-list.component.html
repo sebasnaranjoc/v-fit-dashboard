@@ -72,14 +72,21 @@
         <button mat-icon-button matTooltip="Editar" (click)="editar(p)">
           <mat-icon>edit</mat-icon>
         </button>
+        <button
+          mat-icon-button
+          [matTooltip]="p.activo ? 'Desactivar' : 'Activar'"
+          (click)="alternarActivo(p)"
+        >
+          <mat-icon>{{ p.activo ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+        </button>
         <button mat-icon-button matTooltip="Eliminar" color="warn" (click)="eliminar(p)">
           <mat-icon>delete</mat-icon>
         </button>
       </td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="columns"></tr>
-    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns()"></tr>
   </table>
 
   @if (!loading() && productos().length === 0) {

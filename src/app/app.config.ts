@@ -10,6 +10,7 @@ import { registerLocaleData } from '@angular/common';
 import localeEsCO from '@angular/common/locales/es-CO';
 
 import { routes } from './app.routes';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 
 registerLocaleData(localeEsCO);
@@ -17,7 +18,9 @@ registerLocaleData(localeEsCO);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideAnimationsAsync(),
-    provideHttpClient(withInterceptors([errorInterceptor])),
+    // El orden importa: authInterceptor primero, para añadir el token antes
+    // de que salga la petición y ser el primero en ver un 401 al volver.
+    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     provideRouter(routes, withComponentInputBinding()),
     // Locale colombiano: miles con '.', decimales con ','
     { provide: LOCALE_ID, useValue: 'es-CO' },

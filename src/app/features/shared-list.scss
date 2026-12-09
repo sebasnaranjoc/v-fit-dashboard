@@ -23,6 +23,17 @@
   }
 }
 
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hidden-file {
+  display: none;
+}
+
 .table-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -37,7 +48,7 @@
 
 .col-actions {
   text-align: right;
-  width: 120px;
+  width: 210px;
   white-space: nowrap;
 }
 

@@ -14,6 +14,24 @@ export class NotificationService {
     });
   }
 
+  /**
+   * Aviso de éxito con un botón que hace algo.
+   *
+   * Se usa al registrar una venta para ofrecer la factura en el momento,
+   * sin obligar a ir a buscarla al listado.
+   */
+  successConAccion(message: string, accion: string, alPulsar: () => void): void {
+    this.snackBar
+      .open(message, accion, {
+        duration: 8000,
+        panelClass: ['snack-success'],
+        horizontalPosition: 'end',
+        verticalPosition: 'top',
+      })
+      .onAction()
+      .subscribe(alPulsar);
+  }
+
   error(message: string): void {
     this.snackBar.open(message, 'Cerrar', {
       duration: 5000,
