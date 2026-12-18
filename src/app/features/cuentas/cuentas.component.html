@@ -2,36 +2,29 @@
   <div>
     <h1>Cuentas</h1>
     <p class="subtitle">
-      Cierre de cada {{ palabraPeriodo() }}: lo que entró, lo que se pagó, lo que se ahorró y lo
+      Cierre de cada {{ tx().nombre }}: lo que entró, lo que se pagó, lo que se ahorró y lo
       que queda libre
     </p>
   </div>
   <button mat-stroked-button type="button" (click)="configurarConceptos()">
     <mat-icon>tune</mat-icon>
-    Conceptos {{ esSemanal() ? 'semanales' : 'mensuales' }}
+    Conceptos {{ tx().conceptos }}
   </button>
 </div>
 
-<!-- ===== Semanal / Mensual ===== -->
+<!-- ===== Diario / Semanal / Mensual ===== -->
 <div class="vista-toggle" role="tablist">
-  <button
-    type="button"
-    role="tab"
-    [class.activa]="esSemanal()"
-    [attr.aria-selected]="esSemanal()"
-    (click)="cambiarVista('semanal')"
-  >
-    <mat-icon>date_range</mat-icon> Cierre semanal
-  </button>
-  <button
-    type="button"
-    role="tab"
-    [class.activa]="!esSemanal()"
-    [attr.aria-selected]="!esSemanal()"
-    (click)="cambiarVista('mensual')"
-  >
-    <mat-icon>calendar_month</mat-icon> Cierre mensual
-  </button>
+  @for (v of vistas; track v) {
+    <button
+      type="button"
+      role="tab"
+      [class.activa]="vista() === v"
+      [attr.aria-selected]="vista() === v"
+      (click)="cambiarVista(v)"
+    >
+      <mat-icon>{{ textos[v].icono }}</mat-icon> {{ textos[v].pestana }}
+    </button>
+  }
 </div>
 
 @if (loading()) {
@@ -41,7 +34,7 @@
 @if (detalle(); as d) {
   <!-- ===== Selector de periodo ===== -->
   <div class="periodo-bar">
-    <button mat-icon-button type="button" (click)="mover(-1)" [matTooltip]="(esSemanal() ? 'Semana' : 'Mes') + ' anterior'">
+    <button mat-icon-button type="button" (click)="mover(-1)" [matTooltip]="tx().anterior">
       <mat-icon>chevron_left</mat-icon>
     </button>
     <div class="periodo-centro">
@@ -54,20 +47,20 @@
         @if (d.cerrado_en) {
           <span class="muted">el {{ d.cerrado_en | date: "d 'de' MMMM, h:mm a" }}</span>
         }
-        @if (!esSemanal()) {
+        @if (esMensual()) {
           <span class="muted">· ventas del {{ textoSemanaCorta(d.ventas_desde, d.ventas_hasta) }}</span>
         }
         @if (d.es_actual) {
-          <span class="chip-actual">{{ esSemanal() ? 'Esta semana' : 'Este mes' }}</span>
+          <span class="chip-actual">{{ tx().actual }}</span>
         }
       </span>
     </div>
-    <button mat-icon-button type="button" (click)="mover(1)" [matTooltip]="(esSemanal() ? 'Semana' : 'Mes') + ' siguiente'">
+    <button mat-icon-button type="button" (click)="mover(1)" [matTooltip]="tx().siguiente">
       <mat-icon>chevron_right</mat-icon>
     </button>
     @if (!d.es_actual) {
       <button mat-button type="button" class="btn-hoy" (click)="irAHoy()">
-        <mat-icon>today</mat-icon> Ir a {{ esSemanal() ? 'esta semana' : 'este mes' }}
+        <mat-icon>today</mat-icon> {{ tx().irActual }}
       </button>
     }
   </div>
@@ -77,7 +70,7 @@
     <div class="aviso aviso-info">
       <mat-icon>auto_awesome</mat-icon>
       <p>
-        Copiamos los valores {{ esSemanal() ? 'de la semana anterior' : 'del mes anterior' }} en
+        Copiamos los valores {{ tx().sugeridos }} en
         <strong>{{ conceptosSugeridos().join(', ') }}</strong>. Revísalos y corrige los que hayan
         cambiado; no se guardan hasta que pulses <strong>Guardar</strong> o <strong>Cerrar</strong>.
       </p>
@@ -90,6 +83,13 @@
         Después de cerrar cambiaron las ventas de este periodo (se canceló o se registró alguna).
         Este cierre muestra las ventas como estaban al cerrarlo; si quieres actualizarlo,
         reábrelo y ciérralo de nuevo.
+        @if (esMensual()) {
+          Las semanas que cambiaron están marcadas en la tabla de abajo: hay que reabrir el mes,
+          luego esa semana, y cerrarlos otra vez.
+        } @else if (esSemanal()) {
+          Los días que cambiaron están marcados en la tabla de abajo: hay que reabrir la semana,
+          luego ese día, y cerrarlos otra vez.
+        }
       </p>
     </div>
   }
@@ -110,8 +110,10 @@
       <section class="card">
         <h2><span class="paso">1</span> Lo que entró</h2>
         <p class="card-nota">
-          @if (esSemanal()) {
-            Calculado con las ventas registradas en el sistema (sin las canceladas).
+          @if (esDiario()) {
+            Calculado con las ventas registradas ese día en el sistema (sin las canceladas).
+          } @else if (esSemanal()) {
+            Es la suma de las ventas de sus 7 días, de lunes a domingo (sin las canceladas).
           } @else {
             Es la suma de las ventas de sus semanas, del
             <strong>{{ textoSemanaCorta(d.ventas_desde, d.ventas_hasta) }}</strong>. Cada semana
@@ -141,24 +143,31 @@
       <section class="card">
         <h2>
           <span class="paso">2</span>
-          {{ esSemanal() ? 'Gastos de la semana' : 'Pagos mensuales' }}
+          {{ tx().gastos }}
         </h2>
         <p class="card-nota">
-          @if (editable() && esSemanal()) {
+          @if (editable() && esDiario()) {
+            Escribe lo que se pagó <strong>ese día</strong>: un domicilio, un gasto que no estaba
+            previsto. Se descuenta de la ganancia del día y se suma solo a los gastos de la semana,
+            así que no hay que repetirlo en el cierre semanal.
+          } @else if (editable() && esSemanal()) {
             Escribe cuánto se pagó en cada concepto. Se descuenta de la ganancia de esta semana. Si
             un concepto tiene varios pagos (por ejemplo dos sueldos), usa <strong>Agregar otro</strong>.
+            Lo que ya se cargó día por día no se escribe aquí: ya está sumado (ver abajo).
           } @else if (editable()) {
             Solo lo que se paga <strong>una vez al mes</strong>. Lo que se pagó cada semana no se
             escribe aquí: ya está descontado de la ganancia de cada semana (ver abajo).
-          } @else {
+          } @else if (cerrado()) {
             Este periodo está cerrado. Para cambiar algo, reábrelo.
+          } @else {
+            {{ d.bloqueo_edicion }}
           }
         </p>
 
         @if (borrador().length === 0) {
           <div class="vacio">
             <mat-icon>playlist_add</mat-icon>
-            <p>No hay conceptos {{ esSemanal() ? 'semanales' : 'mensuales' }} activos.</p>
+            <p>No hay conceptos {{ tx().conceptos }} activos.</p>
             <button mat-stroked-button type="button" (click)="configurarConceptos()">Configurar conceptos</button>
           </div>
         }
@@ -226,19 +235,25 @@
         </div>
       </section>
 
-      <!-- 3. (mensual) Las semanas del mes -->
-      @if (!esSemanal()) {
+      <!-- 3. Lo de adentro: las semanas del mes o los días de la semana -->
+      @if (!esDiario()) {
         <section class="card">
-          <h2><span class="paso">3</span> Semanas de este mes</h2>
+          <h2><span class="paso">3</span> {{ esMensual() ? 'Semanas de este mes' : 'Días de esta semana' }}</h2>
           <p class="card-nota">
-            Lo que dejó cada semana después de sus gastos y ahorros. El mes suma estas filas y
-            luego descuenta los pagos mensuales. Para cerrar el mes, todas tienen que estar cerradas.
+            @if (esMensual()) {
+              Lo que dejó cada semana después de sus gastos y ahorros. El mes suma estas filas y
+              luego descuenta los pagos mensuales. Para cerrar el mes, todas tienen que estar cerradas.
+            } @else {
+              Lo que dejó cada día después de sus gastos y ahorros. La semana suma estas filas y
+              luego descuenta sus propios gastos. No hace falta cerrar día por día: los que falten
+              se cierran solos al cerrar la semana.
+            }
           </p>
           <div class="tbl-scroll">
           <table class="tbl">
             <thead>
               <tr>
-                <th>Semana</th>
+                <th>{{ esMensual() ? 'Semana' : 'Día' }}</th>
                 <th>Estado</th>
                 <th class="num">Ventas</th>
                 <th class="num">Ganancia</th>
@@ -249,14 +264,22 @@
               </tr>
             </thead>
             <tbody>
-              @for (s of d.semanas; track s.fecha_inicio) {
+              @for (s of partes(); track s.fecha_inicio) {
                 <tr>
-                  <td>{{ textoSemanaCorta(s.fecha_inicio, s.fecha_fin) }}</td>
+                  <td>{{ textoFila(esMensual() ? 'semanal' : 'diario', s.fecha_inicio, s.fecha_fin) }}</td>
                   <td>
                     <span [class]="chipEstado(s.estado)">
                       <mat-icon>{{ estadoMeta[s.estado].icon }}</mat-icon>
                       {{ estadoMeta[s.estado].label }}
                     </span>
+                    @if (s.ventas_cambiaron) {
+                      <mat-icon
+                        class="semana-cambio"
+                        matTooltip="Sus ventas cambiaron después del cierre (se canceló o se registró alguna)"
+                        aria-label="Sus ventas cambiaron después del cierre"
+                        >sync_problem</mat-icon
+                      >
+                    }
                   </td>
                   <td class="num">{{ s.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
                   <td class="num">{{ s.ganancia_bruta | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
@@ -266,17 +289,17 @@
                     {{ s.disponible | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
                   </td>
                   <td class="num">
-                    <button mat-button type="button" (click)="abrirSemana(s.fecha_inicio)">
-                      {{ s.estado === 'cerrado' ? 'Ver' : 'Ir a cerrar' }}
+                    <button mat-button type="button" (click)="abrirParte(s.fecha_inicio)">
+                      {{ s.estado === 'cerrado' ? 'Ver' : esMensual() ? 'Ir a cerrar' : 'Abrir' }}
                     </button>
                   </td>
                 </tr>
               }
             </tbody>
-            @if (totalSemanas(); as ts) {
+            @if (totalPartes(); as ts) {
               <tfoot>
                 <tr>
-                  <td colspan="2">Total de las semanas</td>
+                  <td colspan="2">Total de {{ esMensual() ? 'las semanas' : 'los días' }}</td>
                   <td class="num">{{ ts.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
                   <td class="num">{{ ts.ganancia | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
                   <td class="num">{{ ts.gastos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
@@ -302,16 +325,45 @@
           placeholder="Algo para recordar de este cierre (opcional)"
           [value]="notas()"
           [disabled]="!editable()"
+          maxlength="2000"
           (input)="cambiarNotas($any($event.target).value)"
         ></textarea>
       </section>
+
+      <!-- Movimientos: quién guardó, cerró o reabrió -->
+      @if (d.eventos.length) {
+        <section class="card">
+          <h2><mat-icon class="h2-icon">history</mat-icon> Movimientos</h2>
+          <p class="card-nota">
+            Quién guardó, cerró o reabrió {{ tx().este }}, del más
+            reciente al más antiguo. Este registro no se puede editar.
+          </p>
+          <ul class="eventos">
+            @for (e of d.eventos; track $index) {
+              <li>
+                <span>
+                  <strong>{{ textoAccion[e.accion] }}</strong>
+                  · {{ e.usuario_nombre ?? 'sin registro de quién' }}
+                  · {{ e.fecha | date: "d MMM y, h:mm a" }}
+                </span>
+                @if (e.disponible !== null) {
+                  <span class="eventos-valor">
+                    {{ e.accion === 'reabierto' ? 'decía' : 'quedó libre' }}
+                    {{ e.disponible | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
     </div>
 
     <!-- ================= Columna derecha: resumen ================= -->
     <aside class="col-resumen">
       @if (totales(); as t) {
         <section class="card resumen">
-          <h2>Resumen {{ esSemanal() ? 'de la semana' : 'del mes' }}</h2>
+          <h2>Resumen {{ tx().resumen }}</h2>
 
           <div class="renglones">
             @for (r of renglones(); track r.label + r.nota) {
@@ -346,6 +398,12 @@
             <div><span>Total gastos</span><strong>{{ t.gastos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong></div>
             <div><span>Total ahorro</span><strong>{{ t.ahorro | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong></div>
           </div>
+          @if (editable() && conceptosSugeridos().length) {
+            <p class="bloqueo">
+              <mat-icon>info</mat-icon> Este resumen incluye valores sugeridos que todavía no están
+              guardados.
+            </p>
+          }
 
           <!-- Acciones -->
           <div class="acciones">
@@ -361,7 +419,7 @@
                 [disabled]="guardando() || !!d.bloqueo_cierre"
                 (click)="cerrar()"
               >
-                <mat-icon>lock</mat-icon> Cerrar {{ palabraPeriodo() }}
+                <mat-icon>lock</mat-icon> Cerrar {{ tx().nombre }}
               </button>
               @if (d.bloqueo_cierre) {
                 <p class="bloqueo"><mat-icon>info</mat-icon> {{ d.bloqueo_cierre }}</p>
@@ -369,10 +427,12 @@
               <button mat-stroked-button type="button" [disabled]="guardando() || !sucio()" (click)="guardar()">
                 <mat-icon>save</mat-icon> Guardar borrador
               </button>
+            } @else if (!cerrado()) {
+              <p class="bloqueo"><mat-icon>info</mat-icon> {{ d.bloqueo_edicion }}</p>
             } @else {
               <p class="cerrado-ok">
                 <mat-icon>verified</mat-icon>
-                {{ esSemanal() ? 'Semana cerrada' : 'Mes cerrado' }}. Los valores quedaron fijos.
+                {{ tx().cerrado }}. Los valores quedaron fijos.
               </p>
               <button mat-stroked-button type="button" [disabled]="guardando() || !!d.bloqueo_reapertura" (click)="reabrir()">
                 <mat-icon>lock_open</mat-icon> Reabrir para corregir
@@ -389,7 +449,7 @@
 
   <!-- ===== Historial ===== -->
   <section class="card historial">
-    <h2>{{ esSemanal() ? 'Semanas anteriores' : 'Meses anteriores' }}</h2>
+    <h2>{{ tx().anteriores }}</h2>
     @if (historial().length === 0) {
       <p class="card-nota">Todavía no hay cierres guardados. El primero aparecerá aquí.</p>
     } @else {
@@ -397,7 +457,7 @@
         <table class="tbl tbl-click">
           <thead>
             <tr>
-              <th>{{ esSemanal() ? 'Semana' : 'Mes' }}</th>
+              <th>{{ tx().columna }}</th>
               <th>Estado</th>
               <th class="num">Ventas</th>
               <th class="num">Ganancia en ventas</th>
@@ -415,7 +475,7 @@
                 (keydown.enter)="abrirDelHistorial(h)"
               >
                 <td>
-                  {{ esSemanal() ? textoSemanaCorta(h.fecha_inicio, h.fecha_fin) : textoPeriodo('mensual', h.fecha_inicio, h.fecha_fin) }}
+                  {{ textoFila(h.periodicidad, h.fecha_inicio, h.fecha_fin) }}
                 </td>
                 <td>
                   <span [class]="chipEstado(h.estado)">

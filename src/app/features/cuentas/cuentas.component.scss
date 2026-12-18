@@ -26,6 +26,9 @@
   gap: 4px;
   padding: 4px;
   margin-bottom: 16px;
+  max-width: 100%;
+  overflow-x: auto; // tres pestañas no caben en un teléfono angosto
+  white-space: nowrap;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -668,4 +671,33 @@ textarea:disabled,
   .campo-monto {
     flex: 1 1 100%;
   }
+}
+
+/* ===== Semana con ventas cambiadas / Movimientos ===== */
+.semana-cambio {
+  margin-left: 4px;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  color: #b54708;
+}
+
+.eventos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.86rem;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line, #eaecf0);
+  }
+}
+.eventos-valor {
+  color: var(--muted);
 }

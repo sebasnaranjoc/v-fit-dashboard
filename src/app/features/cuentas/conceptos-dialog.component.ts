@@ -23,7 +23,7 @@ import {
 } from '../../shared/confirm-dialog/confirm-dialog.component';
 
 /**
- * Catálogo de conceptos de un tipo de cierre (semanal o mensual).
+ * Catálogo de conceptos de un tipo de cierre (diario, semanal o mensual).
  *
  * Aquí el dueño decide qué casillas salen en el cierre: renombrar
  * "Sueldo" a "Sueldo Laura", agregar "Domicilios", marcar algo como ahorro...

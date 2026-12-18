@@ -13,10 +13,10 @@ import {
 } from '../models';
 
 /**
- * Cierres semanales y mensuales.
+ * Cierres diarios, semanales y mensuales.
  *
  * Los periodos se piden con cualquier día que caiga dentro ('fecha'); el
- * backend calcula el lunes–domingo o el mes completo.
+ * backend calcula el día, el lunes–domingo o el mes completo.
  */
 @Injectable({ providedIn: 'root' })
 export class CuentaService {

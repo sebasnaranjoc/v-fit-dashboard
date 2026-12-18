@@ -1,5 +1,6 @@
 /**
- * Formas que devuelven los endpoints de /cuentas (cierre semanal y mensual).
+ * Formas que devuelven los endpoints de /cuentas (cierre diario, semanal y
+ * mensual). Cada uno suma al de abajo: el día en su semana, la semana en su mes.
  *
  * Igual que en reportes, los importes llegan como string (Decimal en el
  * backend); se convierten con Number() donde se necesitan como número.
@@ -10,7 +11,7 @@
  *   − ahorros (se aparta, no se gasta)     = disponible
  */
 
-export type Periodicidad = 'semanal' | 'mensual';
+export type Periodicidad = 'diario' | 'semanal' | 'mensual';
 
 /** sin_registrar: aún no se ha guardado nada de ese periodo. */
 export type EstadoCierre = 'sin_registrar' | 'abierto' | 'cerrado';
@@ -66,19 +67,40 @@ export interface TotalesCierre {
   disponible: string;
 }
 
-export interface SemanaDelMes {
+/** Un periodo dentro del que lo contiene: una semana del mes o un día de la semana. */
+export interface ParteDelCierre {
   fecha_inicio: string;
   fecha_fin: string;
   estado: EstadoCierre;
+  n_ventas: number;
   ingresos: string;
   ganancia_bruta: string;
+  /** Lo propio y lo de adentro: los de una semana incluyen los de sus días. */
   gastos: string;
   ahorro: string;
-  /** Lo que quedó libre en esa semana. */
+  /** Lo que quedó libre en esa semana o ese día. */
   disponible: string;
+  /** Cerrado, pero sus ventas ya no coinciden con las del cierre. */
+  ventas_cambiaron: boolean;
 }
 
-export interface GastoSemanalDelMes {
+export type AccionCierre = 'guardado' | 'cerrado' | 'reabierto';
+
+/** Un movimiento del cierre: quién hizo qué, cuándo y cómo quedó. */
+export interface CierreEvento {
+  accion: AccionCierre;
+  fecha: string;
+  /** null en los cierres anteriores al registro de movimientos. */
+  usuario_nombre: string | null;
+  ventas_total: string | null;
+  gastos: string | null;
+  ahorro: string | null;
+  /** En 'reabierto' es lo que decía el cierre justo antes de reabrirlo. */
+  disponible: string | null;
+}
+
+/** Lo que sumaron las partes de un cierre en uno de sus conceptos. */
+export interface GastoDePartes {
   concepto_id: number;
   nombre: string;
   es_ahorro: boolean;
@@ -97,7 +119,8 @@ export interface CierreDetalle {
   terminado: boolean;
   /**
    * De qué días salen las ventas. En el mes van del lunes de su primera
-   * semana al domingo de la última: el mes es la suma de sus semanas.
+   * semana al domingo de la última: el mes es la suma de sus semanas, y la
+   * semana, la de sus días.
    */
   ventas_desde: string;
   ventas_hasta: string;
@@ -105,14 +128,25 @@ export interface CierreDetalle {
   /** Cerrado, pero las ventas en vivo ya no coinciden con la foto del cierre. */
   ventas_cambiaron: boolean;
   grupos: GrupoGasto[];
-  /** Solo en el mensual. */
-  semanas: SemanaDelMes[];
-  gastos_semanales: GastoSemanalDelMes[];
+  /** Solo en el mensual: sus semanas, y lo que sumaron por concepto semanal. */
+  semanas: ParteDelCierre[];
+  gastos_semanales: GastoDePartes[];
+  /** Solo en el semanal: sus 7 días. */
+  dias: ParteDelCierre[];
+  /** En el semanal y el mensual: lo cargado día por día, por concepto diario. */
+  gastos_diarios: GastoDePartes[];
   totales: TotalesCierre;
   /** Por qué no se puede cerrar todavía (null = se puede). */
   bloqueo_cierre: string | null;
   /** Por qué no se puede reabrir (null = se puede). */
   bloqueo_reapertura: string | null;
+  /**
+   * Por qué un periodo abierto no acepta valores (null = se puede): todavía
+   * no empieza, o es un día de una semana que ya se cerró.
+   */
+  bloqueo_edicion: string | null;
+  /** Los últimos movimientos, del más reciente al más viejo. */
+  eventos: CierreEvento[];
 }
 
 export interface LineaGastoIn {
