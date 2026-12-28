@@ -93,6 +93,7 @@
     </mat-card>
 
     <mat-card class="lines-card">
+      <div class="lines-scroll">
       <table mat-table [dataSource]="v.detalles" class="full-table">
         <ng-container matColumnDef="producto">
           <th mat-header-cell *matHeaderCellDef>Producto</th>
@@ -121,6 +122,7 @@
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
         <tr mat-row *matRowDef="let row; columns: columns"></tr>
       </table>
+      </div>
 
       @if (+v.descuento > 0) {
         <div class="resumen-footer">

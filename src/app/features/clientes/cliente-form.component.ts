@@ -61,7 +61,8 @@ import { Cliente } from '../../core/models';
       .form-grid {
         display: flex;
         flex-direction: column;
-        min-width: 360px;
+        /* Da cuerpo al diálogo, pero nunca más ancho que la pantalla. */
+        min-width: min(360px, calc(100vw - 72px));
       }
       mat-form-field {
         width: 100%;

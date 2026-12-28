@@ -39,7 +39,18 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  /* Si la tabla no cabe se desliza de lado dentro de la tarjeta, en vez de
+     recortarse: así nunca quedan columnas ni acciones fuera de alcance. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* El paginador se queda quieto debajo de la tabla aunque esta se deslice. */
+.table-card mat-paginator {
+  position: sticky;
+  left: 0;
+  border-top: 1px solid var(--line);
 }
 
 .full-table {
@@ -114,4 +125,21 @@ th.mat-mdc-header-cell {
   font-size: 18px;
   height: 18px;
   width: 18px;
+}
+
+/* Teléfono: celdas más juntas y la columna de acciones solo tan ancha como
+   sus botones, para que quepa lo más posible antes de tener que deslizar. */
+@media (max-width: 700px) {
+  th.mat-mdc-header-cell,
+  td.mat-mdc-cell {
+    padding: 0 10px;
+  }
+
+  .col-actions {
+    width: auto;
+  }
+
+  .page-header h1 {
+    font-size: 1.4rem;
+  }
 }

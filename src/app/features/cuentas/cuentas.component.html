@@ -22,7 +22,9 @@
       [attr.aria-selected]="vista() === v"
       (click)="cambiarVista(v)"
     >
-      <mat-icon>{{ textos[v].icono }}</mat-icon> {{ textos[v].pestana }}
+      <mat-icon>{{ textos[v].icono }}</mat-icon>
+      <span class="pestana-larga">{{ textos[v].pestana }}</span>
+      <span class="pestana-corta">{{ textos[v].pestanaCorta }}</span>
     </button>
   }
 </div>

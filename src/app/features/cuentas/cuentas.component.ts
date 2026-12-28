@@ -56,6 +56,8 @@ interface TextosVista {
   /** 'este día', 'esta semana', 'este mes'. */
   este: string;
   pestana: string;
+  /** La pestaña en una palabra, para el teléfono. */
+  pestanaCorta: string;
   icono: string;
   anterior: string;
   siguiente: string;
@@ -74,19 +76,21 @@ interface TextosVista {
 
 const TEXTOS: Record<Periodicidad, TextosVista> = {
   diario: {
-    nombre: 'día', articulo: 'el', este: 'este día', pestana: 'Cierre diario', icono: 'today',
-    anterior: 'Día anterior', siguiente: 'Día siguiente', actual: 'Hoy', irActual: 'Ir a hoy',
+    nombre: 'día', articulo: 'el', este: 'este día', pestana: 'Cierre diario', pestanaCorta: 'Diario',
+    icono: 'today', anterior: 'Día anterior', siguiente: 'Día siguiente', actual: 'Hoy', irActual: 'Ir a hoy',
     conceptos: 'diarios', gastos: 'Gastos del día', sugeridos: 'del último día guardado',
     resumen: 'del día', cerrado: 'Día cerrado', anteriores: 'Días anteriores', columna: 'Día',
   },
   semanal: {
-    nombre: 'semana', articulo: 'la', este: 'esta semana', pestana: 'Cierre semanal', icono: 'date_range',
+    nombre: 'semana', articulo: 'la', este: 'esta semana', pestana: 'Cierre semanal', pestanaCorta: 'Semanal',
+    icono: 'date_range',
     anterior: 'Semana anterior', siguiente: 'Semana siguiente', actual: 'Esta semana', irActual: 'Ir a esta semana',
     conceptos: 'semanales', gastos: 'Gastos de la semana', sugeridos: 'de la semana anterior',
     resumen: 'de la semana', cerrado: 'Semana cerrada', anteriores: 'Semanas anteriores', columna: 'Semana',
   },
   mensual: {
-    nombre: 'mes', articulo: 'el', este: 'este mes', pestana: 'Cierre mensual', icono: 'calendar_month',
+    nombre: 'mes', articulo: 'el', este: 'este mes', pestana: 'Cierre mensual', pestanaCorta: 'Mensual',
+    icono: 'calendar_month',
     anterior: 'Mes anterior', siguiente: 'Mes siguiente', actual: 'Este mes', irActual: 'Ir a este mes',
     conceptos: 'mensuales', gastos: 'Pagos mensuales', sugeridos: 'del mes anterior',
     resumen: 'del mes', cerrado: 'Mes cerrado', anteriores: 'Meses anteriores', columna: 'Mes',

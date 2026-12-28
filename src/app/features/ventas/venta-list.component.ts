@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -41,6 +42,7 @@ import { VentaFormComponent } from './venta-form.component';
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
+    MatPaginatorModule,
     MatTooltipModule,
     MatProgressBarModule,
   ],
@@ -74,6 +76,30 @@ export class VentaListComponent implements OnInit {
     'estado',
     'acciones',
   ];
+
+  /**
+   * Paginación en el navegador: la lista llega completa del backend, pero
+   * pintar cientos de filas de golpe hace la página eterna (sobre todo en el
+   * teléfono). Se muestra una página a la vez.
+   */
+  readonly tamanos = [10, 25, 50, 100];
+  readonly tamano = signal(25);
+  readonly pagina = signal(0);
+
+  /**
+   * De la más reciente a la más antigua. El backend las manda al revés, y con
+   * páginas eso dejaría las ventas de hoy en la última.
+   */
+  private readonly ventasRecientes = computed(() =>
+    [...this.ventas()].sort(
+      (a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id
+    )
+  );
+
+  readonly ventasPagina = computed(() => {
+    const inicio = this.pagina() * this.tamano();
+    return this.ventasRecientes().slice(inicio, inicio + this.tamano());
+  });
 
   /** Los 5 estados, para el menú de cambio de estado. */
   readonly estados = ESTADOS_VENTA;
@@ -115,6 +141,7 @@ export class VentaListComponent implements OnInit {
     }).subscribe({
       next: ({ ventas, clientes, productos, metodosPago }) => {
         this.ventas.set(ventas);
+        this.ajustarPagina();
         this.clientes.set(clientes);
         this.productos.set(productos);
         this.metodosPago.set(metodosPago);
@@ -122,6 +149,17 @@ export class VentaListComponent implements OnInit {
       },
       error: () => this.loading.set(false),
     });
+  }
+
+  cambiarPagina(evento: PageEvent): void {
+    this.tamano.set(evento.pageSize);
+    this.pagina.set(evento.pageIndex);
+  }
+
+  /** Si la lista se achicó (o es nueva), la página actual puede ya no existir. */
+  private ajustarPagina(): void {
+    const ultima = Math.max(0, Math.ceil(this.ventas().length / this.tamano()) - 1);
+    if (this.pagina() > ultima) this.pagina.set(ultima);
   }
 
   nombreCliente(id: number): string {
@@ -316,6 +354,8 @@ export class VentaListComponent implements OnInit {
             'Ver factura',
             () => this.verFactura(venta)
           );
+          // La venta nueva sale de primera: se vuelve a la página 1 para verla.
+          this.pagina.set(0);
           this.cargar();
         });
       });

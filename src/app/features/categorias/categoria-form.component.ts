@@ -51,7 +51,8 @@ import { Categoria } from '../../core/models';
       </mat-dialog-actions>
     </form>
   `,
-  styles: [`.full { width: 100%; min-width: 320px; }`],
+  // El ancho mínimo da cuerpo al diálogo, pero nunca más que la pantalla.
+  styles: [`.full { width: 100%; min-width: min(320px, calc(100vw - 72px)); }`],
 })
 export class CategoriaFormComponent {
   private readonly fb = inject(FormBuilder);

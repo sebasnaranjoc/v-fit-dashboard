@@ -60,6 +60,28 @@
 .lines-card {
   padding: 0;
   overflow: hidden;
+  /* Hijo de una grilla: sin esto no puede ser más angosto que su tabla. */
+  min-width: 0;
+}
+
+/* La tabla de productos se desliza de lado si no cabe. */
+.lines-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Celdas algo más juntas: la tarjeta comparte fila con la de datos de la
+   venta y con el relleno normal la tabla no cabía por unos píxeles. */
+th.mat-mdc-header-cell,
+td.mat-mdc-cell {
+  padding: 0 12px;
+}
+
+@media (max-width: 700px) {
+  th.mat-mdc-header-cell,
+  td.mat-mdc-cell {
+    padding: 0 10px;
+  }
 }
 
 .full-table {

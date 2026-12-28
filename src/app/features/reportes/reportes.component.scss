@@ -94,6 +94,8 @@
 
 .panel {
   padding: 20px;
+  /* Dentro de una grilla o con una tabla ancha, que no empuje la página. */
+  min-width: 0;
 
   h2 {
     margin: 0 0 14px;
@@ -159,6 +161,12 @@
 }
 
 /* ===== Tabla top productos ===== */
+/* Si la tabla no cabe se desliza dentro del panel, no la página entera. */
+.tbl-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .tbl {
   width: 100%;
   border-collapse: collapse;
@@ -207,6 +215,58 @@
   }
   .panels {
     grid-template-columns: 1fr;
+  }
+  /* El botón ya no comparte fila con un campo: va solo, al final. */
+  .filtro-fields .clear-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Un campo por fila: en dos columnas las fechas y los selectores quedan
+     tan angostos que se cortan las etiquetas. */
+  .filtro-fields {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .filtros {
+    padding: 14px;
+  }
+
+  .panel {
+    padding: 16px 14px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .kpi {
+    padding: 14px;
+    min-width: 0;
+
+    /* El número se achica con la pantalla para caber entero en una línea. */
+    .kpi-value {
+      font-size: clamp(14px, 4.5vw, 1.15rem);
+      white-space: nowrap;
+    }
+  }
+
+  .bar-head {
+    gap: 12px;
+  }
+
+  .tbl th,
+  .tbl td {
+    padding: 10px 6px;
+  }
+
+  .tbl .num {
+    white-space: nowrap;
   }
 }
 

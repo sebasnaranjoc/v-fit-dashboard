@@ -1,5 +1,6 @@
 .venta-form {
-  min-width: 560px;
+  /* Da cuerpo al diálogo, pero nunca más ancho que la pantalla. */
+  min-width: min(560px, calc(100vw - 72px));
   max-width: 640px;
 }
 
@@ -158,26 +159,47 @@
   font-size: 0.85rem;
 }
 
+/* Teléfono: cada selector ocupa su propia fila completa (los nombres de
+   producto y de método son largos) y debajo van la cantidad o el monto con
+   sus botones. En una sola fila quedaban reducidos a la flecha. */
 @media (max-width: 620px) {
-  .venta-form {
-    min-width: 280px;
-  }
   .top-fields {
     grid-template-columns: 1fr;
   }
+
+  .cliente-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .nuevo-cliente-btn {
+    align-self: flex-start;
+    margin: -6px 0 14px;
+  }
+
+  .lineas-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .linea {
-    grid-template-columns: 1fr 70px 40px;
+    grid-template-columns: 96px 1fr 40px;
+  }
+  .linea .prod-field {
+    grid-column: 1 / -1;
   }
   .linea-pago {
-    grid-template-columns: 1fr 90px 40px 40px;
-  }
-  .subtotal {
-    display: none;
+    grid-template-columns: 1fr 40px 40px;
   }
   .linea-descuento {
     grid-template-columns: auto 1fr;
   }
-  .linea-descuento .prod-field {
-    grid-column: 1 / -1;
+
+  /* El subtotal de la línea queda entre la cantidad y el botón de quitar,
+     a la altura del campo (que reserva espacio debajo para sus mensajes). */
+  .subtotal {
+    align-self: start;
+    padding-top: 18px;
+    font-weight: 600;
   }
 }

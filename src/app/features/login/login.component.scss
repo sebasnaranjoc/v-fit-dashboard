@@ -4,6 +4,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
+  /* El relleno cuenta dentro del alto y del ancho, no se suma por fuera. */
+  box-sizing: border-box;
   /* Degradado suave de marca, para que no sea un formulario sobre blanco. */
   background:
     radial-gradient(1200px 600px at 15% -10%, var(--brand-soft) 0%, transparent 60%),
@@ -15,6 +17,8 @@
   width: 100%;
   max-width: 420px;
   padding: 36px 32px 28px;
+  /* Sin esto el relleno se suma al 100% y la tarjeta se sale del teléfono. */
+  box-sizing: border-box;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -37,6 +41,12 @@
   background: linear-gradient(135deg, var(--brand), var(--brand-2));
   color: #fff;
   box-shadow: var(--shadow-brand);
+
+  mat-icon {
+    font-size: 26px;
+    height: 26px;
+    width: 26px;
+  }
 }
 
 .marca-nombre {
@@ -128,4 +138,13 @@ mat-icon[matPrefix] {
   font-size: 0.8rem;
   line-height: 1.5;
   color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .pantalla {
+    padding: 16px;
+  }
+  .tarjeta {
+    padding: 28px 20px 22px;
+  }
 }

@@ -27,7 +27,7 @@
   padding: 4px;
   margin-bottom: 16px;
   max-width: 100%;
-  overflow-x: auto; // tres pestañas no caben en un teléfono angosto
+  overflow-x: auto;
   white-space: nowrap;
   border-radius: 999px;
   background: var(--surface);
@@ -59,6 +59,11 @@
       color: #fff;
       box-shadow: var(--shadow-brand);
     }
+  }
+
+  /* En el teléfono la pestaña se queda en una palabra (ver el corte de 640). */
+  .pestana-corta {
+    display: none;
   }
 }
 
@@ -252,6 +257,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  /* Hijo de una grilla: que un valor largo no lo saque de su columna. */
+  min-width: 0;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
   background: var(--bg);
@@ -670,6 +677,52 @@ textarea:disabled,
   }
   .campo-monto {
     flex: 1 1 100%;
+  }
+
+  /* Las tres pestañas a la vista, repartidas por igual y en una palabra:
+     antes la tercera quedaba escondida sin pista de que había que deslizar. */
+  .vista-toggle {
+    display: flex;
+
+    button {
+      flex: 1 1 0;
+      justify-content: center;
+      min-width: 0;
+      padding: 9px 6px;
+    }
+    .pestana-larga {
+      display: none;
+    }
+    .pestana-corta {
+      display: inline;
+    }
+  }
+
+  /* Flecha, título, flecha en una sola fila; "Ir a hoy" debajo, centrado.
+     Antes la flecha de siguiente caía sola a una segunda fila. */
+  .periodo-bar {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    gap: 4px;
+    padding: 10px 8px;
+  }
+  .periodo-centro {
+    min-width: 0;
+    text-align: center;
+  }
+  .periodo-titulo {
+    font-size: 1.05rem;
+  }
+  .btn-hoy {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  /* Con menos de 16 px el iPhone hace zoom al tocar el campo. */
+  .campo-monto input,
+  .campo-detalle,
+  .notas {
+    font-size: 16px;
   }
 }
 

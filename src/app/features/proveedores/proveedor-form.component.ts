@@ -107,7 +107,8 @@ import { Proveedor } from '../../core/models';
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 0 12px;
-        min-width: 560px;
+        /* Da cuerpo al diálogo, pero nunca más ancho que la pantalla. */
+        min-width: min(560px, calc(100vw - 72px));
         max-width: 620px;
       }
       mat-form-field {
@@ -126,7 +127,6 @@ import { Proveedor } from '../../core/models';
       @media (max-width: 620px) {
         .form-grid {
           grid-template-columns: 1fr;
-          min-width: 280px;
         }
       }
     `,

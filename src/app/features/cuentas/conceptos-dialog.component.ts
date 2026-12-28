@@ -233,6 +233,22 @@ import {
         display: flex;
         flex-direction: column;
       }
+      /* Teléfono: botones de 40 px y menos relleno, para que el nombre del
+         concepto tenga sitio y las acciones no se salgan del diálogo. */
+      @media (max-width: 600px) {
+        .lista li {
+          gap: 4px;
+          padding: 6px 4px;
+        }
+        .acciones .mat-mdc-icon-button {
+          width: 40px;
+          height: 40px;
+          padding: 8px;
+        }
+        .nuevo {
+          padding: 12px;
+        }
+      }
     `,
   ],
 })

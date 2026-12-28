@@ -130,7 +130,8 @@ export interface ProductoFormData {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 4px 16px;
-        min-width: 480px;
+        /* Da cuerpo al diálogo, pero nunca más ancho que la pantalla. */
+        min-width: min(480px, calc(100vw - 72px));
       }
       .col-2 {
         grid-column: 1 / -1;
@@ -168,7 +169,6 @@ export interface ProductoFormData {
       @media (max-width: 560px) {
         .form-grid {
           grid-template-columns: 1fr;
-          min-width: 260px;
         }
       }
     `,

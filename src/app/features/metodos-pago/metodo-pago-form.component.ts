@@ -51,7 +51,8 @@ import { MetodoPago } from '../../core/models';
         display: flex;
         flex-direction: column;
         gap: 8px;
-        min-width: 320px;
+        /* Da cuerpo al diálogo, pero nunca más ancho que la pantalla. */
+        min-width: min(320px, calc(100vw - 72px));
       }
       .full {
         width: 100%;

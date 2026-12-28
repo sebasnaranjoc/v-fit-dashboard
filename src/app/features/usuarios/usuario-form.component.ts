@@ -118,7 +118,8 @@ export interface UsuarioFormData {
       .form-grid {
         display: flex;
         flex-direction: column;
-        min-width: 420px;
+        /* Da cuerpo al diálogo, pero nunca más ancho que la pantalla. */
+        min-width: min(420px, calc(100vw - 72px));
       }
       mat-form-field {
         width: 100%;
@@ -143,11 +144,6 @@ export interface UsuarioFormData {
         font-size: 18px;
         height: 18px;
         width: 18px;
-      }
-      @media (max-width: 520px) {
-        .form-grid {
-          min-width: 260px;
-        }
       }
     `,
   ],

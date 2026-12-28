@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -23,6 +25,9 @@ interface NavItem {
   soloAdmin?: boolean;
 }
 
+/** Por debajo de este ancho el menú lateral se superpone en vez de empujar. */
+const PANTALLA_ANGOSTA = '(max-width: 959.98px)';
+
 @Component({
   selector: 'app-main-layout',
   standalone: true,
@@ -44,7 +49,26 @@ export class MainLayoutComponent {
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
 
+  private readonly breakpoints = inject(BreakpointObserver);
+
+  /**
+   * Pantalla angosta (teléfono o tablet en vertical): el menú no cabe al lado
+   * del contenido, así que pasa a abrirse por encima y arranca cerrado.
+   */
+  readonly esAngosta = signal(false);
   readonly opened = signal(true);
+
+  constructor() {
+    this.breakpoints
+      .observe(PANTALLA_ANGOSTA)
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ matches }) => {
+        this.esAngosta.set(matches);
+        // Al cruzar el corte se vuelve al estado natural de cada tamaño:
+        // cerrado en angosto, abierto en ancho.
+        this.opened.set(!matches);
+      });
+  }
 
   /** El usuario de la sesión. El guard garantiza que exista aquí dentro. */
   readonly usuario = this.auth.usuario;
@@ -94,6 +118,11 @@ export class MainLayoutComponent {
 
   toggle(): void {
     this.opened.update((v) => !v);
+  }
+
+  /** En pantalla angosta el menú tapa el contenido: al elegir, se quita. */
+  alNavegar(): void {
+    if (this.esAngosta()) this.opened.set(false);
   }
 
   cerrarSesion(): void {
