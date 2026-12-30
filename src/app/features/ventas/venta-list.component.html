@@ -32,9 +32,9 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
-<app-buscador-tabla [tabla]="tabla" placeholder="Número, cliente, pago, estado o fecha" />
-
 <div class="table-card">
+  <app-buscador-tabla [tabla]="tabla" placeholder="Buscar cliente, número o fecha" />
+
   <table
     mat-table
     [dataSource]="ventasPagina()"

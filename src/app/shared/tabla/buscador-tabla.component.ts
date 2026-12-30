@@ -1,48 +1,30 @@
 import { Component, Input } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
+import { BuscadorComponent } from '../buscador/buscador.component';
 import { Tabla } from './tabla';
 
-/** Buscador que va encima de una tabla, con el conteo de lo encontrado. */
+/**
+ * Cabecera de una tarjeta de tabla: el buscador y cuántas filas hay.
+ *
+ * Va DENTRO de .table-card, encima del <table>: así se lee como parte de la
+ * tabla que filtra y no como un bloque suelto de la página.
+ */
 @Component({
   selector: 'app-buscador-tabla',
   standalone: true,
-  imports: [MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [BuscadorComponent],
   template: `
     @if (tabla.total() > 0) {
       <div class="barra">
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-icon matPrefix>search</mat-icon>
-          <mat-label>Buscar</mat-label>
-          <input
-            #campo
-            matInput
-            type="text"
-            autocomplete="off"
-            [placeholder]="placeholder"
-            [value]="tabla.busqueda()"
-            (input)="tabla.busqueda.set(campo.value)"
-            (keydown.escape)="tabla.busqueda.set('')"
-          />
-          @if (tabla.busqueda()) {
-            <button
-              matSuffix
-              mat-icon-button
-              type="button"
-              aria-label="Borrar búsqueda"
-              (click)="tabla.busqueda.set(''); campo.focus()"
-            >
-              <mat-icon>close</mat-icon>
-            </button>
-          }
-        </mat-form-field>
-        <span class="conteo" aria-live="polite">
+        <app-buscador
+          [valor]="tabla.busqueda()"
+          (valorChange)="tabla.busqueda.set($event)"
+          [placeholder]="placeholder"
+        />
+        <span class="conteo" [class.filtrando]="tabla.busqueda().trim()" aria-live="polite">
           @if (tabla.busqueda().trim()) {
-            {{ tabla.filas().length }} de {{ tabla.total() }}
+            <strong>{{ tabla.filas().length }}</strong> de {{ tabla.total() }}
           } @else {
-            {{ tabla.total() }} en total
+            <strong>{{ tabla.total() }}</strong> en total
           }
         </span>
       </div>
@@ -50,21 +32,38 @@ import { Tabla } from './tabla';
   `,
   styles: [
     `
+      /* Se queda quieta aunque la tabla se deslice de lado, como el paginador. */
+      :host {
+        position: sticky;
+        left: 0;
+        display: block;
+      }
       .barra {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 8px 16px;
-        margin-bottom: 16px;
-      }
-      mat-form-field {
-        flex: 1 1 200px;
-        max-width: 420px;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
       }
       .conteo {
-        margin-left: auto;
+        flex: none;
         color: var(--muted);
         font-size: 0.85rem;
+        white-space: nowrap;
+      }
+      .conteo strong {
+        color: var(--ink-2);
+      }
+      @media (max-width: 700px) {
+        .barra {
+          gap: 12px;
+          padding: 10px;
+        }
+        /* El total solo estorba al campo: aquí se muestra al buscar. */
+        .conteo:not(.filtrando) {
+          display: none;
+        }
       }
     `,
   ],
@@ -72,5 +71,5 @@ import { Tabla } from './tabla';
 export class BuscadorTablaComponent {
   @Input({ required: true }) tabla!: Tabla<any>;
   /** Pista de en qué campos busca. */
-  @Input() placeholder = '';
+  @Input() placeholder = 'Buscar';
 }

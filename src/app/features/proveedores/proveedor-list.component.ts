@@ -1,10 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -12,6 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Proveedor } from '../../core/models';
 import { ProveedorService } from '../../core/services/proveedor.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { BuscadorComponent } from '../../shared/buscador/buscador.component';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
@@ -30,13 +28,11 @@ import { ProveedorFormComponent } from './proveedor-form.component';
   selector: 'app-proveedor-list',
   standalone: true,
   imports: [
-    FormsModule,
+    BuscadorComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
     MatProgressBarModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatSlideToggleModule,
   ],
   templateUrl: './proveedor-list.component.html',

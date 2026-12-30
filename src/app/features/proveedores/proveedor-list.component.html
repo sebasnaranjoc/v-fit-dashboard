@@ -17,22 +17,11 @@
 
 <!-- Buscador: mira nombre, ciudad, contacto y hasta las notas -->
 <div class="toolbar-row">
-  <mat-form-field appearance="outline" class="buscador">
-    <mat-icon matPrefix>search</mat-icon>
-    <mat-label>Buscar proveedor</mat-label>
-    <input
-      matInput
-      type="search"
-      [ngModel]="busqueda()"
-      (ngModelChange)="busqueda.set($event)"
-      placeholder="Nombre, ciudad, contacto, notas…"
-    />
-    @if (busqueda()) {
-      <button matSuffix mat-icon-button aria-label="Limpiar" (click)="busqueda.set('')">
-        <mat-icon>close</mat-icon>
-      </button>
-    }
-  </mat-form-field>
+  <app-buscador
+    [valor]="busqueda()"
+    (valorChange)="busqueda.set($event)"
+    placeholder="Buscar nombre, ciudad o contacto"
+  />
 
   @if (archivados() > 0) {
     <mat-slide-toggle

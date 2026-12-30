@@ -1,15 +1,5 @@
 /* Directorio en tarjetas: es una agenda, no una tabla de cuentas. */
 
-.buscador {
-  flex: 1 1 320px;
-  max-width: 420px;
-
-  mat-icon[matPrefix] {
-    margin-right: 8px;
-    color: var(--muted);
-  }
-}
-
 .conteo {
   margin-left: auto;
   color: var(--muted);

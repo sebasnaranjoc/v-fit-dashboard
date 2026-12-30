@@ -13,9 +13,9 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
-<app-buscador-tabla [tabla]="tabla" placeholder="Nombre o ID" />
-
 <div class="table-card">
+  <app-buscador-tabla [tabla]="tabla" placeholder="Buscar nombre o ID" />
+
   <table
     mat-table
     [dataSource]="tabla.filas()"

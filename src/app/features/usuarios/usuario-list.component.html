@@ -13,9 +13,9 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
-<app-buscador-tabla [tabla]="tabla" placeholder="Nombre, correo o rol" />
-
 <div class="table-card">
+  <app-buscador-tabla [tabla]="tabla" placeholder="Buscar nombre, correo o rol" />
+
   <table
     mat-table
     [dataSource]="tabla.filas()"
