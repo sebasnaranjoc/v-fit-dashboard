@@ -15,6 +15,7 @@ import {
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { PaginadorTablaComponent } from '../../shared/tabla/paginador-tabla.component';
 import { Tabla } from '../../shared/tabla/tabla';
 import { CategoriaFormComponent } from './categoria-form.component';
 
@@ -25,6 +26,7 @@ import { CategoriaFormComponent } from './categoria-form.component';
     MatTableModule,
     MatSortModule,
     BuscadorTablaComponent,
+    PaginadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -68,7 +70,8 @@ export class CategoriaListComponent implements OnInit {
     const ref = this.dialog.open(CategoriaFormComponent, { data: null });
     ref.afterClosed().subscribe((result) => {
       if (!result) return;
-      this.service.crear(result).subscribe(() => {
+      this.service.crear(result).subscribe((creada) => {
+        this.tabla.irA((f) => f.id === creada.id);
         this.notifier.success('Categoría creada');
         this.cargar();
       });

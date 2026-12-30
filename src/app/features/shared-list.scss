@@ -46,13 +46,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* El paginador se queda quieto debajo de la tabla aunque esta se deslice. */
-.table-card mat-paginator {
-  position: sticky;
-  left: 0;
-  border-top: 1px solid var(--line);
-}
-
 .full-table {
   width: 100%;
 }

@@ -55,6 +55,51 @@ describe('Tabla', () => {
     expect(origen()).toEqual(antes);
   });
 
+  describe('páginas', () => {
+    beforeEach(() => {
+      origen.set(
+        Array.from({ length: 23 }, (_, i) => ({ nombre: `P${i + 1}`, precio: String(i + 1) }))
+      );
+      tabla.tamano.set(10);
+    });
+    const visibles = () => tabla.visibles().map((f) => f.nombre);
+
+    it('muestra una página a la vez, y la última puede ir incompleta', () => {
+      expect(visibles().length).toBe(10);
+      tabla.irA(2);
+      expect(visibles()).toEqual(['P21', 'P22', 'P23']);
+    });
+
+    it('busca y ordena en todas las páginas, y vuelve a la primera', () => {
+      tabla.irA(2);
+      tabla.busqueda.set('p15');
+      expect(tabla.pagina()).toBe(0);
+      expect(visibles()).toEqual(['P15']);
+
+      tabla.busqueda.set('');
+      tabla.irA(1);
+      tabla.ordenar({ active: 'precio', direction: 'desc' });
+      expect(tabla.pagina()).toBe(0);
+      expect(visibles()[0]).toBe('P23');
+    });
+
+    it('conserva la página al recargar, y retrocede si dejó de existir', () => {
+      tabla.irA(2);
+      origen.update((f) => [...f]);
+      expect(tabla.pagina()).toBe(2);
+      origen.update((f) => f.slice(0, 20));
+      expect(tabla.pagina()).toBe(1);
+    });
+
+    it('va a la página de una fila aunque llegue después, en la recarga', () => {
+      tabla.irA((f) => f.nombre === 'Nueva');
+      expect(tabla.pagina()).toBe(0);
+      origen.update((f) => [...f, { nombre: 'Nueva', precio: '1' }]);
+      expect(visibles()).toContain('Nueva');
+      expect(tabla.pagina()).toBe(2);
+    });
+  });
+
   it('mantiene búsqueda y orden cuando se recargan los datos', () => {
     tabla.busqueda.set('proteina');
     tabla.ordenar({ active: 'precio', direction: 'desc' });

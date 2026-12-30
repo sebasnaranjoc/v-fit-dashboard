@@ -1,11 +1,10 @@
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
@@ -32,6 +31,7 @@ import {
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { PaginadorTablaComponent } from '../../shared/tabla/paginador-tabla.component';
 import { Tabla } from '../../shared/tabla/tabla';
 import { VentaFormComponent } from './venta-form.component';
 
@@ -45,10 +45,10 @@ import { VentaFormComponent } from './venta-form.component';
     MatTableModule,
     MatSortModule,
     BuscadorTablaComponent,
+    PaginadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
-    MatPaginatorModule,
     MatTooltipModule,
     MatProgressBarModule,
   ],
@@ -84,15 +84,6 @@ export class VentaListComponent implements OnInit {
   ];
 
   /**
-   * Paginación en el navegador: la lista llega completa del backend, pero
-   * pintar cientos de filas de golpe hace la página eterna (sobre todo en el
-   * teléfono). Se muestra una página a la vez.
-   */
-  readonly tamanos = [10, 25, 50, 100];
-  readonly tamano = signal(25);
-  readonly pagina = signal(0);
-
-  /**
    * De la más reciente a la más antigua. El backend las manda al revés, y con
    * páginas eso dejaría las ventas de hoy en la última.
    */
@@ -102,10 +93,7 @@ export class VentaListComponent implements OnInit {
     )
   );
 
-  /**
-   * Búsqueda y orden. Actúan sobre TODAS las ventas y después se pagina: si
-   * fuera al revés, solo se buscaría en la página que se está viendo.
-   */
+  /** Búsqueda, orden y páginas de la tabla. */
   readonly tabla = new Tabla(this.ventasRecientes, {
     buscar: (v) => [
       `#${v.id}`,
@@ -127,30 +115,6 @@ export class VentaListComponent implements OnInit {
       estado: (v) => ESTADOS_VENTA.indexOf(v.estado),
     },
   });
-
-  /** Si la lista se achicó, la página elegida puede ya no existir. */
-  readonly paginaActual = computed(() => {
-    const ultima = Math.max(0, Math.ceil(this.tabla.filas().length / this.tamano()) - 1);
-    return Math.min(this.pagina(), ultima);
-  });
-
-  readonly ventasPagina = computed(() => {
-    const inicio = this.paginaActual() * this.tamano();
-    return this.tabla.filas().slice(inicio, inicio + this.tamano());
-  });
-
-  constructor() {
-    // Al buscar u ordenar se vuelve a la primera página, que es donde queda
-    // lo que se acaba de pedir.
-    effect(
-      () => {
-        this.tabla.busqueda();
-        this.tabla.orden();
-        this.pagina.set(0);
-      },
-      { allowSignalWrites: true }
-    );
-  }
 
   /** Los 5 estados, para el menú de cambio de estado. */
   readonly estados = ESTADOS_VENTA;
@@ -199,11 +163,6 @@ export class VentaListComponent implements OnInit {
       },
       error: () => this.loading.set(false),
     });
-  }
-
-  cambiarPagina(evento: PageEvent): void {
-    this.tamano.set(evento.pageSize);
-    this.pagina.set(evento.pageIndex);
   }
 
   nombreCliente(id: number | null): string {
@@ -399,8 +358,7 @@ export class VentaListComponent implements OnInit {
             'Ver factura',
             () => this.verFactura(venta)
           );
-          // La venta nueva sale de primera: se vuelve a la página 1 para verla.
-          this.pagina.set(0);
+          this.tabla.irA((v) => v.id === venta.id);
           this.cargar();
         });
       });

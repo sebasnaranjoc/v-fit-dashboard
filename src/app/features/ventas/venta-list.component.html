@@ -37,7 +37,7 @@
 
   <table
     mat-table
-    [dataSource]="ventasPagina()"
+    [dataSource]="tabla.visibles()"
     matSort
     (matSortChange)="tabla.ordenar($event)"
     class="full-table tabla-ventas"
@@ -175,17 +175,7 @@
     </div>
   }
 
-  @if (tabla.filas().length > tamanos[0]) {
-    <mat-paginator
-      [length]="tabla.filas().length"
-      [pageSize]="tamano()"
-      [pageIndex]="paginaActual()"
-      [pageSizeOptions]="tamanos"
-      [showFirstLastButtons]="true"
-      aria-label="Páginas de ventas"
-      (page)="cambiarPagina($event)"
-    />
-  }
+  <app-paginador-tabla [tabla]="tabla" />
 </div>
 
 <!-- Un solo menú reutilizado por todas las filas -->

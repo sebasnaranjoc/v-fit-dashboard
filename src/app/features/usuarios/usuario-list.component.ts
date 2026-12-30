@@ -17,6 +17,7 @@ import {
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { PaginadorTablaComponent } from '../../shared/tabla/paginador-tabla.component';
 import { Tabla } from '../../shared/tabla/tabla';
 import { UsuarioFormComponent } from './usuario-form.component';
 
@@ -35,6 +36,7 @@ import { UsuarioFormComponent } from './usuario-form.component';
     MatTableModule,
     MatSortModule,
     BuscadorTablaComponent,
+    PaginadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -113,7 +115,8 @@ export class UsuarioListComponent implements OnInit {
         const req = usuario
           ? this.service.actualizar(usuario.id, result)
           : this.service.crear(result);
-        req.subscribe(() => {
+        req.subscribe((guardado) => {
+          if (!usuario) this.tabla.irA((f) => f.id === guardado.id);
           this.notifier.success(usuario ? 'Usuario actualizado' : 'Usuario creado');
           this.cargar();
         });

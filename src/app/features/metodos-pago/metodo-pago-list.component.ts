@@ -15,6 +15,7 @@ import {
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { PaginadorTablaComponent } from '../../shared/tabla/paginador-tabla.component';
 import { Tabla } from '../../shared/tabla/tabla';
 import { MetodoPagoFormComponent } from './metodo-pago-form.component';
 
@@ -25,6 +26,7 @@ import { MetodoPagoFormComponent } from './metodo-pago-form.component';
     MatTableModule,
     MatSortModule,
     BuscadorTablaComponent,
+    PaginadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -74,7 +76,8 @@ export class MetodoPagoListComponent implements OnInit {
       .afterClosed()
       .subscribe((result) => {
         if (!result) return;
-        this.service.crear(result).subscribe(() => {
+        this.service.crear(result).subscribe((creado) => {
+          this.tabla.irA((f) => f.id === creado.id);
           this.notifier.success('Método de pago creado');
           this.cargar();
         });

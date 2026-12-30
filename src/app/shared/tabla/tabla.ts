@@ -4,6 +4,9 @@ import { normalizar } from '../texto';
 
 type Valor = string | number | null | undefined;
 
+/** Tamaños de página que se pueden elegir; una tabla más corta no se pagina. */
+export const TAMANOS_PAGINA = [10, 25, 50, 100];
+
 export interface OpcionesTabla<T> {
   /** Textos de la fila en los que mira el buscador. */
   buscar: (fila: T) => Valor[];
@@ -19,12 +22,16 @@ export interface OpcionesTabla<T> {
 const comparador = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 
 /**
- * Búsqueda y orden de una tabla, en el navegador.
+ * Búsqueda, orden y páginas de una tabla, en el navegador.
  *
  *   readonly tabla = new Tabla(this.clientes, { buscar: ..., orden: ... });
  *
  *   <app-buscador-tabla [tabla]="tabla" />
- *   <table mat-table [dataSource]="tabla.filas()" matSort (matSortChange)="tabla.ordenar($event)">
+ *   <table mat-table [dataSource]="tabla.visibles()" matSort (matSortChange)="tabla.ordenar($event)">
+ *   <app-paginador-tabla [tabla]="tabla" />
+ *
+ * Se busca y ordena sobre TODAS las filas y después se pagina: al revés, solo
+ * se buscaría en la página que se está viendo.
  *
  * Sin columna elegida, las filas salen en el orden en que llegaron.
  */
@@ -50,7 +57,7 @@ export class Tabla<T> {
       .map(({ fila }) => fila);
   });
 
-  /** Lo que se muestra: filtrado y ordenado. */
+  /** Todas las filas que coinciden, ya ordenadas (de todas las páginas). */
   readonly filas = computed(() => {
     const filas = this.filtradas();
     const { active, direction } = this.orden();
@@ -69,6 +76,37 @@ export class Tabla<T> {
       .map(({ fila }) => fila);
   });
 
+  readonly tamano = signal(25);
+
+  /**
+   * Página pedida: un número, o "la página donde esté esta fila". Recuerda con
+   * qué búsqueda y orden se pidió, porque al cambiar cualquiera de los dos deja
+   * de valer y se vuelve a la primera, que es donde queda lo recién pedido.
+   */
+  private readonly pedida = signal<{
+    donde: number | ((fila: T) => boolean);
+    busqueda: string;
+    orden: Sort;
+  } | null>(null);
+
+  readonly pagina = computed(() => {
+    const p = this.pedida();
+    if (!p || p.busqueda !== this.busqueda() || p.orden !== this.orden()) return 0;
+    const filas = this.filas();
+    const tamano = this.tamano();
+    const pagina =
+      typeof p.donde === 'number' ? p.donde : Math.floor(filas.findIndex(p.donde) / tamano);
+    // Si la lista se achicó, la página pedida puede ya no existir.
+    const ultima = Math.max(0, Math.ceil(filas.length / tamano) - 1);
+    return Math.min(Math.max(0, pagina), ultima);
+  });
+
+  /** Lo que se pinta: las filas de la página actual. */
+  readonly visibles = computed(() => {
+    const inicio = this.pagina() * this.tamano();
+    return this.filas().slice(inicio, inicio + this.tamano());
+  });
+
   constructor(
     private readonly origen: Signal<T[]>,
     private readonly opciones: OpcionesTabla<T>
@@ -76,6 +114,14 @@ export class Tabla<T> {
 
   ordenar(orden: Sort): void {
     this.orden.set(orden);
+  }
+
+  /**
+   * Va a una página, o a la que contenga una fila. Lo segundo sirve tras crear
+   * algo: sin eso quedaría en la última página, como si no se hubiera guardado.
+   */
+  irA(donde: number | ((fila: T) => boolean)): void {
+    this.pedida.set({ donde, busqueda: this.busqueda(), orden: this.orden() });
   }
 }
 

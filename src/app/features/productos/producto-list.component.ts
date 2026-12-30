@@ -19,6 +19,7 @@ import {
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { PaginadorTablaComponent } from '../../shared/tabla/paginador-tabla.component';
 import { Tabla } from '../../shared/tabla/tabla';
 import { ProductoFormComponent } from './producto-form.component';
 
@@ -30,6 +31,7 @@ import { ProductoFormComponent } from './producto-form.component';
     MatTableModule,
     MatSortModule,
     BuscadorTablaComponent,
+    PaginadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -151,7 +153,8 @@ export class ProductoListComponent implements OnInit {
         const req = producto
           ? this.service.actualizar(producto.id, result)
           : this.service.crear(result);
-        req.subscribe(() => {
+        req.subscribe((guardado) => {
+          if (!producto) this.tabla.irA((f) => f.id === guardado.id);
           this.notifier.success(producto ? 'Producto actualizado' : 'Producto creado');
           this.cargar();
         });

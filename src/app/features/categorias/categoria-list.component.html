@@ -18,7 +18,7 @@
 
   <table
     mat-table
-    [dataSource]="tabla.filas()"
+    [dataSource]="tabla.visibles()"
     matSort
     (matSortChange)="tabla.ordenar($event)"
     class="full-table"
@@ -60,4 +60,6 @@
       <p>Ninguna categoría coincide con la búsqueda.</p>
     </div>
   }
+
+  <app-paginador-tabla [tabla]="tabla" />
 </div>
