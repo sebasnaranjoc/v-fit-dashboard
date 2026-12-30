@@ -17,6 +17,9 @@ export interface DetalleVenta {
   costo_unitario: string | null;
 }
 
+/** Cómo se muestra una venta que se registró sin cliente. */
+export const SIN_CLIENTE = 'Sin cliente';
+
 /** Los cinco estados por los que puede pasar una venta. */
 export const ESTADOS_VENTA = [
   'pendiente',
@@ -63,7 +66,8 @@ export interface Venta {
   descuento_porcentaje: string | null;
   descuento_motivo: string | null;
   estado: EstadoVenta;
-  cliente_id: number;
+  /** null = venta sin cliente. */
+  cliente_id: number | null;
   detalles: DetalleVenta[];
   pagos: PagoVenta[];
 }
@@ -91,7 +95,8 @@ export interface DescuentoCreate {
 }
 
 export interface VentaCreate {
-  cliente_id: number;
+  /** Opcional: null registra la venta sin cliente. */
+  cliente_id: number | null;
   detalles: DetalleVentaCreate[];
   /**
    * Formas de pago. El backend rechaza la venta con un 400 si los montos no

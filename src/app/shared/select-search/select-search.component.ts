@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelect } from '@angular/material/select';
+import { normalizar } from '../texto';
 
 /**
  * Buscador para cualquier `mat-select`: se pone DENTRO del select y filtra
@@ -59,7 +60,9 @@ import { MatSelect } from '@angular/material/select';
       :host {
         display: block;
         position: sticky;
-        top: 0;
+        /* El panel tiene 8 px de relleno y 'sticky' cuenta desde ahí: con
+           top: 0 el buscador bajaba 8 px y tapaba la primera opción. */
+        top: -8px;
         z-index: 2;
         background: inherit;
         margin-top: -8px;
@@ -172,13 +175,4 @@ export class SelectSearchComponent implements OnInit {
     const objetivo = normalizar(texto);
     return palabras.every((p) => objetivo.includes(p));
   }
-}
-
-/** Minúsculas y sin tildes: "José" encuentra "jose" y al revés. */
-function normalizar(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
 }

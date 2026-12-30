@@ -12,6 +12,8 @@
 }
 
 .nuevo-cliente-btn {
+  /* Sin esto el selector lo encoge y se come el ícono. */
+  flex: none;
   margin-top: 10px;
   white-space: nowrap;
 }
@@ -37,9 +39,15 @@
 
 .linea {
   display: grid;
-  grid-template-columns: 1fr 90px 90px 40px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 90px minmax(90px, auto) 48px;
+  align-items: start;
   gap: 8px;
+
+  /* El campo mide 56 px y reserva espacio debajo para sus mensajes: los
+     botones (48 px) se centran con el campo, no con toda la fila. */
+  > button {
+    margin-top: 4px;
+  }
 }
 
 .prod-field,
@@ -51,7 +59,7 @@
 
 /* La fila de pago lleva método, monto y dos botones. */
 .linea-pago {
-  grid-template-columns: 1fr 130px 40px 40px;
+  grid-template-columns: minmax(0, 1fr) 130px 48px 48px;
 }
 
 .ayuda {
@@ -61,6 +69,8 @@
 }
 
 .subtotal {
+  /* A la altura del texto del campo. */
+  padding-top: 18px;
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: rgba(0, 0, 0, 0.75);
@@ -123,8 +133,7 @@
 
 /* Descuento: tipo (% o $), valor y motivo. */
 .linea-descuento {
-  grid-template-columns: auto 130px 1fr;
-  align-items: start;
+  grid-template-columns: auto 150px minmax(0, 1fr);
 }
 
 .tipo-descuento {
@@ -183,23 +192,20 @@
   }
 
   .linea {
-    grid-template-columns: 96px 1fr 40px;
+    grid-template-columns: 96px minmax(0, 1fr) 48px;
   }
   .linea .prod-field {
     grid-column: 1 / -1;
   }
   .linea-pago {
-    grid-template-columns: 1fr 40px 40px;
+    grid-template-columns: minmax(0, 1fr) 48px 48px;
   }
   .linea-descuento {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  /* El subtotal de la línea queda entre la cantidad y el botón de quitar,
-     a la altura del campo (que reserva espacio debajo para sus mensajes). */
+  /* El subtotal de la línea queda entre la cantidad y el botón de quitar. */
   .subtotal {
-    align-self: start;
-    padding-top: 18px;
     font-weight: 600;
   }
 }

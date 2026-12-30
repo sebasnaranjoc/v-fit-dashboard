@@ -2,11 +2,7 @@
   <div>
     <h1>Reportes</h1>
     <p class="subtitle">
-      @if (verGanancias()) {
-        Resultados financieros con filtros · las ventas canceladas no cuentan
-      } @else {
-        Movimiento de hoy · las ventas canceladas no cuentan
-      }
+      Resultados financieros con filtros · las ventas canceladas no cuentan
     </p>
   </div>
 </div>
@@ -17,13 +13,6 @@
 
 <!-- ===== Filtros ===== -->
 <mat-card class="filtros" [formGroup]="filtros">
-  @if (!verGanancias()) {
-    <p class="ayuda-empleado">
-      <mat-icon>info</mat-icon>
-      Ves el movimiento del día de hoy. El histórico completo lo consulta el
-      administrador.
-    </p>
-  }
   <div class="quick-ranges">
     <button mat-stroked-button type="button" (click)="rango('hoy')">Hoy</button>
     <button mat-stroked-button type="button" (click)="rango('7d')">7 días</button>
@@ -78,19 +67,14 @@
       <span class="kpi-label">Ingresos</span>
       <span class="kpi-value">{{ r.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
     </mat-card>
-    <!-- Costos y ganancia solo los manda el backend a un administrador -->
-    @if (r.costos !== null) {
-      <mat-card class="kpi">
-        <span class="kpi-label">Costos</span>
-        <span class="kpi-value">{{ r.costos | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
-      </mat-card>
-    }
-    @if (r.ganancia !== null) {
-      <mat-card class="kpi kpi-ganancia">
-        <span class="kpi-label">Ganancia · {{ r.margen | number: '1.0-1' }}%</span>
-        <span class="kpi-value">{{ r.ganancia | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
-      </mat-card>
-    }
+    <mat-card class="kpi">
+      <span class="kpi-label">Costos</span>
+      <span class="kpi-value">{{ r.costos | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
+    </mat-card>
+    <mat-card class="kpi kpi-ganancia">
+      <span class="kpi-label">Ganancia · {{ r.margen | number: '1.0-1' }}%</span>
+      <span class="kpi-value">{{ r.ganancia | currency: 'COP' : 'symbol-narrow' : '1.0-2' }}</span>
+    </mat-card>
     <mat-card class="kpi">
       <span class="kpi-label">Ventas</span>
       <span class="kpi-value">{{ r.n_ventas }}</span>
@@ -111,7 +95,7 @@
       <p>No hay ventas que coincidan con los filtros.</p>
     </mat-card>
   } @else {
-    @if (verGanancias() && sinCostoRegistrado()) {
+    @if (sinCostoRegistrado()) {
       <mat-card class="aviso-sin-costo">
         <mat-icon>info</mat-icon>
         <p>
@@ -187,9 +171,7 @@
             <th>Producto</th>
             <th class="num">Unidades</th>
             <th class="num">Ingresos</th>
-            @if (verGanancias()) {
-              <th class="num">Ganancia</th>
-            }
+            <th class="num">Ganancia</th>
           </tr>
         </thead>
         <tbody>
@@ -198,9 +180,7 @@
               <td>{{ p.nombre }}</td>
               <td class="num">{{ p.unidades }}</td>
               <td class="num">{{ p.ingresos | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
-              @if (verGanancias()) {
-                <td class="num ganancia">{{ p.ganancia | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
-              }
+              <td class="num ganancia">{{ p.ganancia | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
             </tr>
           }
         </tbody>

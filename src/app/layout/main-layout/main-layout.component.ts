@@ -100,7 +100,7 @@ export class MainLayoutComponent {
     { label: 'Productos', icon: 'inventory_2', route: '/productos' },
     { label: 'Proveedores', icon: 'local_shipping', route: '/proveedores', soloAdmin: true },
     { label: 'Métodos de pago', icon: 'payments', route: '/metodos-pago', soloAdmin: true },
-    { label: 'Reportes', icon: 'query_stats', route: '/reportes' },
+    { label: 'Reportes', icon: 'query_stats', route: '/reportes', soloAdmin: true },
     { label: 'Cuentas', icon: 'account_balance_wallet', route: '/cuentas', soloAdmin: true },
     { label: 'Usuarios', icon: 'manage_accounts', route: '/usuarios', soloAdmin: true },
   ];

@@ -42,10 +42,24 @@ export interface ConfirmDialogData {
   `,
   styles: [
     `
+      /* Sin tope, un mensaje largo estira el diálogo a todo lo ancho. */
+      :host {
+        display: block;
+        max-width: 480px;
+      }
       h2 {
         display: flex;
         align-items: center;
         gap: 8px;
+        padding-top: 20px;
+      }
+      /* Material separa el título del borde con este relleno invisible, que
+         en un flex solo mete un hueco a la izquierda del ícono. */
+      h2::before {
+        display: none;
+      }
+      mat-icon {
+        flex: none;
       }
       mat-icon.danger {
         color: var(--mat-sys-error, #d32f2f);

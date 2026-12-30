@@ -87,7 +87,7 @@ export class VentaFormComponent {
   );
 
   readonly form = this.fb.nonNullable.group({
-    cliente_id: [null as number | null, [Validators.required]],
+    cliente_id: [null as number | null],
     detalles: this.fb.array([this.crearLinea()]),
     pagos: this.fb.array([this.crearPago()]),
     descuento: this.fb.nonNullable.group({
@@ -376,7 +376,7 @@ export class VentaFormComponent {
     if (!this.puedeGuardar()) return;
     const v = this.form.getRawValue();
     const payload: VentaCreate = {
-      cliente_id: v.cliente_id as number,
+      cliente_id: v.cliente_id,
       detalles: v.detalles.map((d) => ({
         producto_id: d.producto_id as number,
         cantidad: d.cantidad,

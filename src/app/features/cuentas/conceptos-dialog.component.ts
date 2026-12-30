@@ -172,6 +172,7 @@ import {
       }
       .info {
         flex: 1;
+        min-width: 0;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -189,6 +190,7 @@ import {
         border-radius: 999px;
         font-size: 0.7rem;
         font-weight: 700;
+        white-space: nowrap;
         background: var(--line-soft);
         color: var(--muted);
       }
@@ -233,12 +235,21 @@ import {
         display: flex;
         flex-direction: column;
       }
-      /* Teléfono: botones de 40 px y menos relleno, para que el nombre del
-         concepto tenga sitio y las acciones no se salgan del diálogo. */
+      /* Teléfono: las acciones bajan a su propia fila. Al lado del nombre lo
+         dejaban en una columna tan angosta que se partía palabra por palabra. */
       @media (max-width: 600px) {
         .lista li {
-          gap: 4px;
+          flex-wrap: wrap;
+          gap: 0 4px;
           padding: 6px 4px;
+        }
+        .info,
+        .edicion {
+          flex: 1 1 calc(100% - 32px);
+          max-width: calc(100% - 32px);
+        }
+        .acciones {
+          margin-left: auto;
         }
         .acciones .mat-mdc-icon-button {
           width: 40px;

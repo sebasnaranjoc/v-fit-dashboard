@@ -21,16 +21,13 @@ export interface FilaAgrupada {
   ganancia: string | null;
 }
 
+/** Solo para administradores: a un EMPLEADO el backend le responde 403. */
 export interface ResumenReporte {
   ingresos: string;
-  /**
-   * Los tres llegan en null para un EMPLEADO: ve cuánto entró hoy, no cuánto
-   * se gana. Lo decide el backend; aquí solo se deja de pintar.
-   */
-  costos: string | null;
-  ganancia: string | null;
+  costos: string;
+  ganancia: string;
   /** Porcentaje ya calculado: ganancia / ingresos * 100. */
-  margen: number | null;
+  margen: number;
   n_ventas: number;
   unidades: number;
   ticket_promedio: string;
@@ -64,7 +61,8 @@ export interface VentaReciente {
   fecha: string;
   total: string;
   estado: EstadoVenta;
-  cliente_nombre: string;
+  /** null = venta sin cliente. */
+  cliente_nombre: string | null;
 }
 
 export interface ResumenDashboard {

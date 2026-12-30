@@ -15,16 +15,19 @@
       <mat-icon>receipt_long</mat-icon>
       Ver factura
     </button>
-    <button
-      mat-flat-button
-      color="primary"
-      matTooltip="Envía el PDF al correo del cliente"
-      [disabled]="enviando()"
-      (click)="enviarFactura()"
-    >
-      <mat-icon>{{ enviando() ? 'hourglass_top' : 'send' }}</mat-icon>
-      {{ enviando() ? 'Enviando…' : 'Enviar por correo' }}
-    </button>
+    <!-- Sin cliente no hay correo al que enviarla -->
+    @if (v.cliente_id !== null) {
+      <button
+        mat-flat-button
+        color="primary"
+        matTooltip="Envía el PDF al correo del cliente"
+        [disabled]="enviando()"
+        (click)="enviarFactura()"
+      >
+        <mat-icon>{{ enviando() ? 'hourglass_top' : 'send' }}</mat-icon>
+        {{ enviando() ? 'Enviando…' : 'Enviar por correo' }}
+      </button>
+    }
   }
 </div>
 
@@ -48,7 +51,7 @@
           <mat-icon>person</mat-icon>
           <div>
             <span class="label">Cliente</span>
-            <strong>{{ cliente()?.nombre ?? 'Cliente #' + v.cliente_id }}</strong>
+            <strong>{{ nombreCliente() }}</strong>
             @if (cliente()) {
               <small>{{ cliente()?.email }}</small>
             }

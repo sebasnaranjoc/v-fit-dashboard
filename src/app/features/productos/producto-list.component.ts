@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin } from 'rxjs';
@@ -17,6 +18,8 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { Tabla } from '../../shared/tabla/tabla';
 import { ProductoFormComponent } from './producto-form.component';
 
 @Component({
@@ -25,6 +28,8 @@ import { ProductoFormComponent } from './producto-form.component';
   imports: [
     CurrencyPipe,
     MatTableModule,
+    MatSortModule,
+    BuscadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -44,6 +49,21 @@ export class ProductoListComponent implements OnInit {
   readonly verCostos = this.auth.esAdmin;
 
   readonly productos = signal<Producto[]>([]);
+
+  /** Búsqueda y orden de la tabla. */
+  readonly tabla = new Tabla(this.productos, {
+    buscar: (p) => [p.nombre, p.descripcion, this.nombreCategoria(p.categoria_id)],
+    orden: {
+      nombre: (p) => p.nombre,
+      categoria: (p) => this.nombreCategoria(p.categoria_id),
+      compra: (p) => Number(p.precio_compra ?? 0),
+      venta: (p) => Number(p.precio_venta),
+      ganancia: (p) => this.ganancia(p),
+      stock: (p) => p.stock,
+      activo: (p) => (p.activo ? 'Activo' : 'Inactivo'),
+    },
+  });
+
   readonly categorias = signal<Categoria[]>([]);
   readonly loading = signal(false);
   /**
@@ -74,7 +94,7 @@ export class ProductoListComponent implements OnInit {
   cargar(): void {
     this.loading.set(true);
     forkJoin({
-      productos: this.service.listar(0, 500),
+      productos: this.service.listarTodos(),
       categorias: this.categoriaService.listar(),
     }).subscribe({
       next: ({ productos, categorias }) => {

@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -15,6 +16,8 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { Tabla } from '../../shared/tabla/tabla';
 import { UsuarioFormComponent } from './usuario-form.component';
 
 /**
@@ -30,6 +33,8 @@ import { UsuarioFormComponent } from './usuario-form.component';
   imports: [
     DatePipe,
     MatTableModule,
+    MatSortModule,
+    BuscadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -45,6 +50,19 @@ export class UsuarioListComponent implements OnInit {
   private readonly notifier = inject(NotificationService);
 
   readonly usuarios = signal<Usuario[]>([]);
+
+  /** Búsqueda y orden de la tabla. */
+  readonly tabla = new Tabla(this.usuarios, {
+    buscar: (u) => [u.nombre, u.email, ROL_META[u.rol].label],
+    orden: {
+      nombre: (u) => u.nombre,
+      email: (u) => u.email,
+      rol: (u) => ROL_META[u.rol].label,
+      activo: (u) => (u.activo ? 'Activo' : 'Inactivo'),
+      creado_en: (u) => Date.parse(u.creado_en),
+    },
+  });
+
   readonly loading = signal(false);
   readonly columns = ['nombre', 'email', 'rol', 'activo', 'creado_en', 'acciones'];
 

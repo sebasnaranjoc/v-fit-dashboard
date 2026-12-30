@@ -53,6 +53,7 @@ export const routes: Routes = [
       {
         path: 'reportes',
         title: 'Reportes · V-Fit',
+        canActivate: [adminGuard],
         loadComponent: () =>
           import('./features/reportes/reportes.component').then(
             (m) => m.ReportesComponent

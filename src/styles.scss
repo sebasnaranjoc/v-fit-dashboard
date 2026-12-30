@@ -156,6 +156,8 @@ $vfit-theme: mat.define-light-theme(
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
   font-size: 24px;
   line-height: 1;
+  /* El nombre del ícono es texto: si se parte en dos líneas, no se dibuja. */
+  white-space: nowrap;
 }
 
 /* Titulares con la display font */
@@ -288,9 +290,43 @@ body {
   background: #fbfbfc;
 }
 
+/* Un título ordenable de dos líneas se alinea con su columna. */
+th.mat-mdc-header-cell .mat-sort-header-content {
+  text-align: left;
+}
+
 /* Diálogos redondeados */
 .mat-mdc-dialog-surface {
   border-radius: 20px !important;
+}
+
+/* Un correo o un nombre largo sin espacios se parte en vez de salirse. */
+.mat-mdc-dialog-title,
+.mat-mdc-dialog-content {
+  overflow-wrap: break-word;
+}
+
+/* Ayudas y errores de los campos dentro de un diálogo.
+
+   Material les reserva UNA línea y los pinta flotando encima: si el texto
+   ocupa dos o tres (lo normal en un teléfono) se derrama sobre el campo de
+   abajo. Aquí ocupan su sitio, así que el campo crece con el texto. El alto
+   mínimo es el mismo de siempre: con textos cortos no cambia nada. */
+.mat-mdc-dialog-container .mat-mdc-form-field-subscript-wrapper {
+  min-height: 20px;
+  /* Ocupa el ancho del campo sin que un texto largo ensanche el diálogo. */
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 6px;
+
+  &::before {
+    display: none;
+  }
+  .mat-mdc-form-field-hint-wrapper,
+  .mat-mdc-form-field-error-wrapper {
+    position: static;
+  }
 }
 
 /* Menús redondeados */

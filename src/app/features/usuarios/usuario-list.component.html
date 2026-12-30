@@ -13,10 +13,18 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
+<app-buscador-tabla [tabla]="tabla" placeholder="Nombre, correo o rol" />
+
 <div class="table-card">
-  <table mat-table [dataSource]="usuarios()" class="full-table">
+  <table
+    mat-table
+    [dataSource]="tabla.filas()"
+    matSort
+    (matSortChange)="tabla.ordenar($event)"
+    class="full-table"
+  >
     <ng-container matColumnDef="nombre">
-      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Nombre</th>
       <td mat-cell *matCellDef="let u">
         <strong>{{ u.nombre }}</strong>
         @if (esYoMismo(u)) {
@@ -26,12 +34,12 @@
     </ng-container>
 
     <ng-container matColumnDef="email">
-      <th mat-header-cell *matHeaderCellDef>Correo</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Correo</th>
       <td mat-cell *matCellDef="let u" class="muted-cell">{{ u.email }}</td>
     </ng-container>
 
     <ng-container matColumnDef="rol">
-      <th mat-header-cell *matHeaderCellDef>Rol</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Rol</th>
       <td mat-cell *matCellDef="let u">
         <span class="rol-chip" [class]="'rol-' + u.rol">
           <mat-icon>{{ rolMeta(u.rol).icon }}</mat-icon>
@@ -41,7 +49,7 @@
     </ng-container>
 
     <ng-container matColumnDef="activo">
-      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Estado</th>
       <td mat-cell *matCellDef="let u">
         <span class="chip" [class.chip-activo]="u.activo" [class.chip-inactivo]="!u.activo">
           {{ u.activo ? 'Activo' : 'Inactivo' }}
@@ -50,7 +58,7 @@
     </ng-container>
 
     <ng-container matColumnDef="creado_en">
-      <th mat-header-cell *matHeaderCellDef>Creado</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Creado</th>
       <td mat-cell *matCellDef="let u" class="muted-cell">
         {{ u.creado_en | date: 'dd/MM/yyyy' }}
       </td>
@@ -104,6 +112,11 @@
     <div class="empty-state">
       <mat-icon>group</mat-icon>
       <p>No hay usuarios todavía.</p>
+    </div>
+  } @else if (!loading() && tabla.filas().length === 0) {
+    <div class="empty-state">
+      <mat-icon>search_off</mat-icon>
+      <p>Ningún usuario coincide con la búsqueda.</p>
     </div>
   }
 </div>

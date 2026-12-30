@@ -13,30 +13,38 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
+<app-buscador-tabla [tabla]="tabla" placeholder="Nombre, email o teléfono" />
+
 <div class="table-card">
-  <table mat-table [dataSource]="clientes()" class="full-table">
+  <table
+    mat-table
+    [dataSource]="tabla.filas()"
+    matSort
+    (matSortChange)="tabla.ordenar($event)"
+    class="full-table"
+  >
     <ng-container matColumnDef="id">
-      <th mat-header-cell *matHeaderCellDef>ID</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>ID</th>
       <td mat-cell *matCellDef="let c">{{ c.id }}</td>
     </ng-container>
 
     <ng-container matColumnDef="nombre">
-      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Nombre</th>
       <td mat-cell *matCellDef="let c">{{ c.nombre }}</td>
     </ng-container>
 
     <ng-container matColumnDef="email">
-      <th mat-header-cell *matHeaderCellDef>Email</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Email</th>
       <td mat-cell *matCellDef="let c">{{ c.email }}</td>
     </ng-container>
 
     <ng-container matColumnDef="telefono">
-      <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Teléfono</th>
       <td mat-cell *matCellDef="let c">{{ c.telefono || '—' }}</td>
     </ng-container>
 
     <ng-container matColumnDef="creado_en">
-      <th mat-header-cell *matHeaderCellDef>Registrado</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Registrado</th>
       <td mat-cell *matCellDef="let c">{{ c.creado_en | date: 'dd/MM/yyyy' }}</td>
     </ng-container>
 
@@ -60,6 +68,11 @@
     <div class="empty-state">
       <mat-icon>group</mat-icon>
       <p>No hay clientes registrados.</p>
+    </div>
+  } @else if (!loading() && tabla.filas().length === 0) {
+    <div class="empty-state">
+      <mat-icon>search_off</mat-icon>
+      <p>Ningún cliente coincide con la búsqueda.</p>
     </div>
   }
 </div>

@@ -1,5 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin } from 'rxjs';
@@ -18,6 +19,7 @@ import {
   EstadoVenta,
   MetodoPago,
   Producto,
+  SIN_CLIENTE,
   Venta,
 } from '../../core/models';
 import { ClienteService } from '../../core/services/cliente.service';
@@ -29,6 +31,8 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { Tabla } from '../../shared/tabla/tabla';
 import { VentaFormComponent } from './venta-form.component';
 
 @Component({
@@ -39,6 +43,8 @@ import { VentaFormComponent } from './venta-form.component';
     DatePipe,
     RouterLink,
     MatTableModule,
+    MatSortModule,
+    BuscadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
@@ -96,10 +102,55 @@ export class VentaListComponent implements OnInit {
     )
   );
 
-  readonly ventasPagina = computed(() => {
-    const inicio = this.pagina() * this.tamano();
-    return this.ventasRecientes().slice(inicio, inicio + this.tamano());
+  /**
+   * Búsqueda y orden. Actúan sobre TODAS las ventas y después se pagina: si
+   * fuera al revés, solo se buscaría en la página que se está viendo.
+   */
+  readonly tabla = new Tabla(this.ventasRecientes, {
+    buscar: (v) => [
+      `#${v.id}`,
+      formatDate(v.fecha, 'dd/MM/yyyy', 'es-CO'),
+      this.nombreCliente(v.cliente_id),
+      ...v.pagos.map((p) => this.nombreMetodo(p.metodo_pago_id)),
+      ESTADO_META[v.estado].label,
+    ],
+    orden: {
+      id: (v) => v.id,
+      fecha: (v) => Date.parse(v.fecha),
+      // null: las ventas sin cliente van al final, no en la "S".
+      cliente: (v) => (v.cliente_id === null ? null : this.nombreCliente(v.cliente_id)),
+      metodo: (v) => v.pagos.map((p) => this.nombreMetodo(p.metodo_pago_id)).join(', '),
+      items: (v) => this.totalItems(v),
+      descuento: (v) => Number(v.descuento),
+      total: (v) => Number(v.total),
+      // En el orden del proceso (pendiente → entregado), no alfabético.
+      estado: (v) => ESTADOS_VENTA.indexOf(v.estado),
+    },
   });
+
+  /** Si la lista se achicó, la página elegida puede ya no existir. */
+  readonly paginaActual = computed(() => {
+    const ultima = Math.max(0, Math.ceil(this.tabla.filas().length / this.tamano()) - 1);
+    return Math.min(this.pagina(), ultima);
+  });
+
+  readonly ventasPagina = computed(() => {
+    const inicio = this.paginaActual() * this.tamano();
+    return this.tabla.filas().slice(inicio, inicio + this.tamano());
+  });
+
+  constructor() {
+    // Al buscar u ordenar se vuelve a la primera página, que es donde queda
+    // lo que se acaba de pedir.
+    effect(
+      () => {
+        this.tabla.busqueda();
+        this.tabla.orden();
+        this.pagina.set(0);
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   /** Los 5 estados, para el menú de cambio de estado. */
   readonly estados = ESTADOS_VENTA;
@@ -136,12 +187,11 @@ export class VentaListComponent implements OnInit {
     forkJoin({
       ventas: this.service.listar(),
       clientes: this.clienteService.listar(),
-      productos: this.productoService.listar(0, 500),
+      productos: this.productoService.listarTodos(),
       metodosPago: this.metodoService.listar(),
     }).subscribe({
       next: ({ ventas, clientes, productos, metodosPago }) => {
         this.ventas.set(ventas);
-        this.ajustarPagina();
         this.clientes.set(clientes);
         this.productos.set(productos);
         this.metodosPago.set(metodosPago);
@@ -156,13 +206,8 @@ export class VentaListComponent implements OnInit {
     this.pagina.set(evento.pageIndex);
   }
 
-  /** Si la lista se achicó (o es nueva), la página actual puede ya no existir. */
-  private ajustarPagina(): void {
-    const ultima = Math.max(0, Math.ceil(this.ventas().length / this.tamano()) - 1);
-    if (this.pagina() > ultima) this.pagina.set(ultima);
-  }
-
-  nombreCliente(id: number): string {
+  nombreCliente(id: number | null): string {
+    if (id === null) return SIN_CLIENTE;
     return this.clienteMap().get(id) ?? `Cliente #${id}`;
   }
 
@@ -212,7 +257,7 @@ export class VentaListComponent implements OnInit {
         );
         // El stock cambió: refrescamos el catálogo para el formulario de venta.
         this.productoService
-          .listar(0, 500)
+          .listarTodos()
           .subscribe((productos) => this.productos.set(productos));
       });
 

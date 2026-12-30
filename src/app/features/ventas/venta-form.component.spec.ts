@@ -1,4 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -37,6 +39,7 @@ describe('VentaFormComponent', () => {
     { id: 2, nombre: 'Nequi', activo: true },
   ];
 
+  let fixture: ComponentFixture<VentaFormComponent>;
   let componente: VentaFormComponent;
   let cerrado: unknown;
 
@@ -56,7 +59,8 @@ describe('VentaFormComponent', () => {
       ],
     }).compileComponents();
 
-    componente = TestBed.createComponent(VentaFormComponent).componentInstance;
+    fixture = TestBed.createComponent(VentaFormComponent);
+    componente = fixture.componentInstance;
   });
 
   it('arranca deshabilitado: falta todo por llenar', () => {
@@ -79,6 +83,38 @@ describe('VentaFormComponent', () => {
 
     expect(componente.pagosCuadran()).toBe(true);
     expect(componente.puedeGuardar()).toBe(true);
+  });
+
+  it('el cliente es opcional: sin él se guarda con null', () => {
+    componente.detalles.at(0).patchValue({ producto_id: 10, cantidad: 1 });
+    componente.pagos.at(0).patchValue({ metodo_pago_id: 1 });
+
+    expect(componente.puedeGuardar()).toBe(true);
+    componente.submit();
+
+    expect(cerrado).toEqual({
+      cliente_id: null,
+      detalles: [{ producto_id: 10, cantidad: 1 }],
+      pagos: [{ metodo_pago_id: 1, monto: 60000 }],
+    });
+  });
+
+  it('"Sin cliente" quita el cliente ya elegido', async () => {
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ ancestor: '.cliente-field' })
+    );
+
+    await select.open();
+    expect((await select.getOptions({ text: 'Sin cliente' })).length).toBe(0);
+    await select.clickOptions({ text: /Ana/ });
+    expect(componente.form.controls.cliente_id.value).toBe(1);
+
+    await select.open();
+    await select.clickOptions({ text: 'Sin cliente' });
+    expect(componente.form.controls.cliente_id.value).toBeNull();
+
+    await select.open();
+    expect((await select.getOptions({ text: 'Sin cliente' })).length).toBe(0);
   });
 
   it('se habilita con el pago dividido entre dos métodos', () => {

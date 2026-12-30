@@ -15,7 +15,6 @@ import { Cliente, FilaAgrupada, MetodoPago, ResumenReporte } from '../../core/mo
 import { ClienteService } from '../../core/services/cliente.service';
 import { MetodoPagoService } from '../../core/services/metodo-pago.service';
 import { ReporteService } from '../../core/services/reporte.service';
-import { AuthService } from '../../core/services/auth.service';
 import { SelectSearchComponent } from '../../shared/select-search/select-search.component';
 
 /**
@@ -52,16 +51,6 @@ export class ReportesComponent implements OnInit {
   private readonly clienteService = inject(ClienteService);
   private readonly metodoService = inject(MetodoPagoService);
   private readonly reporteService = inject(ReporteService);
-  private readonly auth = inject(AuthService);
-
-  /**
-   * ¿Se pintan costos y ganancias?
-   *
-   * Se mira el rol para decidir la ESTRUCTURA de la tabla (cuántas columnas),
-   * que hay que saber antes de recibir datos. Los importes en sí llegan en
-   * null del backend, que es quien decide de verdad.
-   */
-  readonly verGanancias = this.auth.esAdmin;
 
   readonly loading = signal(false);
   readonly resumen = signal<ResumenReporte | null>(null);

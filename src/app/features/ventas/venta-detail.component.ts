@@ -14,6 +14,7 @@ import {
   ESTADO_META,
   MetodoPago,
   Producto,
+  SIN_CLIENTE,
   Venta,
 } from '../../core/models';
 import { ClienteService } from '../../core/services/cliente.service';
@@ -56,6 +57,12 @@ export class VentaDetailComponent implements OnInit {
   readonly estadoMeta = ESTADO_META;
 
   readonly cliente = signal<Cliente | null>(null);
+
+  readonly nombreCliente = computed(() => {
+    const id = this.venta()?.cliente_id ?? null;
+    return id === null ? SIN_CLIENTE : this.cliente()?.nombre ?? `Cliente #${id}`;
+  });
+
   /** Nombre de cada método de pago, para resolver los pagos de la venta. */
   private readonly metodoMap = signal(new Map<number, string>());
   readonly loading = signal(false);
@@ -77,7 +84,7 @@ export class VentaDetailComponent implements OnInit {
     this.loading.set(true);
     forkJoin({
       venta: this.service.obtener(ventaId),
-      productos: this.productoService.listar(0, 500),
+      productos: this.productoService.listarTodos(),
       metodos: this.metodoService.listar(),
     }).subscribe({
       next: ({ venta, productos, metodos }) => {
@@ -85,6 +92,7 @@ export class VentaDetailComponent implements OnInit {
         this.productoMap.set(new Map(productos.map((p) => [p.id, p])));
         this.metodoMap.set(new Map(metodos.map((m: MetodoPago) => [m.id, m.nombre])));
         this.loading.set(false);
+        if (venta.cliente_id === null) return;
         this.clienteService.obtener(venta.cliente_id).subscribe({
           next: (c) => this.cliente.set(c),
           error: () => {},

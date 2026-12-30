@@ -13,6 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Categoria, Producto, ProductoCreate } from '../../core/models';
 import { AuthService } from '../../core/services/auth.service';
+import { LimpiarCeroDirective } from '../../shared/limpiar-cero/limpiar-cero.directive';
 import { SelectSearchComponent } from '../../shared/select-search/select-search.component';
 
 export interface ProductoFormData {
@@ -32,6 +33,7 @@ export interface ProductoFormData {
     MatSelectModule,
     MatSlideToggleModule,
     MatButtonModule,
+    LimpiarCeroDirective,
     SelectSearchComponent,
   ],
   template: `
@@ -59,7 +61,7 @@ export interface ProductoFormData {
           <mat-form-field appearance="outline">
             <mat-label>Precio de compra (costo)</mat-label>
             <span matTextPrefix>$&nbsp;</span>
-            <input matInput type="number" min="0" step="1" formControlName="precio_compra" />
+            <input matInput type="number" appLimpiarCero min="0" step="1" formControlName="precio_compra" />
             @if (form.controls.precio_compra.hasError('min')) {
               <mat-error>Debe ser mayor o igual a 0</mat-error>
             }
@@ -69,7 +71,7 @@ export interface ProductoFormData {
         <mat-form-field appearance="outline">
           <mat-label>Precio de venta</mat-label>
           <span matTextPrefix>$&nbsp;</span>
-          <input matInput type="number" min="0" step="1" formControlName="precio_venta" />
+          <input matInput type="number" appLimpiarCero min="0" step="1" formControlName="precio_venta" />
           @if (form.controls.precio_venta.hasError('required')) {
             <mat-error>El precio de venta es obligatorio</mat-error>
           }
@@ -93,7 +95,7 @@ export interface ProductoFormData {
 
         <mat-form-field appearance="outline">
           <mat-label>Stock</mat-label>
-          <input matInput type="number" min="0" step="1" formControlName="stock" />
+          <input matInput type="number" appLimpiarCero min="0" step="1" formControlName="stock" />
           @if (form.controls.stock.hasError('min')) {
             <mat-error>No puede ser negativo</mat-error>
           }

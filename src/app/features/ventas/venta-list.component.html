@@ -32,26 +32,36 @@
   <mat-progress-bar mode="indeterminate" />
 }
 
+<app-buscador-tabla [tabla]="tabla" placeholder="Número, cliente, pago, estado o fecha" />
+
 <div class="table-card">
-  <table mat-table [dataSource]="ventasPagina()" class="full-table tabla-ventas">
+  <table
+    mat-table
+    [dataSource]="ventasPagina()"
+    matSort
+    (matSortChange)="tabla.ordenar($event)"
+    class="full-table tabla-ventas"
+  >
     <ng-container matColumnDef="id">
-      <th mat-header-cell *matHeaderCellDef>#</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>#</th>
       <td mat-cell *matCellDef="let v">{{ v.id }}</td>
     </ng-container>
 
     <ng-container matColumnDef="fecha">
-      <th mat-header-cell *matHeaderCellDef>Fecha</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Fecha</th>
       <td mat-cell *matCellDef="let v">{{ v.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
     </ng-container>
 
     <ng-container matColumnDef="cliente">
-      <th mat-header-cell *matHeaderCellDef>Cliente</th>
-      <td mat-cell *matCellDef="let v">{{ nombreCliente(v.cliente_id) }}</td>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Cliente</th>
+      <td mat-cell *matCellDef="let v" [class.sin-cliente]="v.cliente_id === null">
+        {{ nombreCliente(v.cliente_id) }}
+      </td>
     </ng-container>
 
     <!-- Puede haber más de una forma de pago: se listan todas con su monto -->
     <ng-container matColumnDef="metodo">
-      <th mat-header-cell *matHeaderCellDef>Formas de pago</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Formas de pago</th>
       <td mat-cell *matCellDef="let v">
         <div class="pagos-cell">
           @for (pago of pagosDe(v); track pago.nombre) {
@@ -67,13 +77,13 @@
     </ng-container>
 
     <ng-container matColumnDef="items">
-      <th mat-header-cell *matHeaderCellDef>Ítems</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Ítems</th>
       <td mat-cell *matCellDef="let v">{{ totalItems(v) }}</td>
     </ng-container>
 
     <!-- Descuento: el monto rebajado y, si se pidió así, el porcentaje -->
     <ng-container matColumnDef="descuento">
-      <th mat-header-cell *matHeaderCellDef>Descuento</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Descuento</th>
       <td mat-cell *matCellDef="let v">
         @if (tieneDescuento(v)) {
           <span
@@ -94,7 +104,7 @@
     </ng-container>
 
     <ng-container matColumnDef="total">
-      <th mat-header-cell *matHeaderCellDef>Total</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Total</th>
       <td mat-cell *matCellDef="let v">
         @if (tieneDescuento(v)) {
           <!-- Precio de lista tachado encima de lo que realmente se cobró -->
@@ -108,7 +118,7 @@
 
     <!-- Estado: chip clicable que abre el menú de cambio de estado -->
     <ng-container matColumnDef="estado">
-      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <th mat-header-cell mat-sort-header *matHeaderCellDef>Estado</th>
       <td mat-cell *matCellDef="let v">
         <button
           class="estado-chip"
@@ -136,8 +146,8 @@
         </button>
         <button
           mat-icon-button
-          matTooltip="Enviar factura por correo"
-          [disabled]="enviando() === v.id"
+          [matTooltip]="v.cliente_id === null ? 'Sin cliente no hay correo al que enviarla' : 'Enviar factura por correo'"
+          [disabled]="enviando() === v.id || v.cliente_id === null"
           (click)="enviarFactura(v)"
         >
           <mat-icon>{{ enviando() === v.id ? 'hourglass_top' : 'outgoing_mail' }}</mat-icon>
@@ -158,13 +168,18 @@
       <mat-icon>point_of_sale</mat-icon>
       <p>No hay ventas registradas.</p>
     </div>
+  } @else if (!loading() && tabla.filas().length === 0) {
+    <div class="empty-state">
+      <mat-icon>search_off</mat-icon>
+      <p>Ninguna venta coincide con la búsqueda.</p>
+    </div>
   }
 
-  @if (ventas().length > tamanos[0]) {
+  @if (tabla.filas().length > tamanos[0]) {
     <mat-paginator
-      [length]="ventas().length"
+      [length]="tabla.filas().length"
       [pageSize]="tamano()"
-      [pageIndex]="pagina()"
+      [pageIndex]="paginaActual()"
       [pageSizeOptions]="tamanos"
       [showFirstLastButtons]="true"
       aria-label="Páginas de ventas"

@@ -3,16 +3,17 @@
   <mat-dialog-content class="venta-form">
     <div class="cliente-row">
       <mat-form-field appearance="outline" class="cliente-field">
-        <mat-label>Cliente</mat-label>
+        <mat-label>Cliente (opcional)</mat-label>
         <mat-select formControlName="cliente_id">
           <app-select-search placeholder="Buscar por nombre o email..." />
+          @if (form.controls.cliente_id.value !== null) {
+            <!-- null explícito: sin [value], Material dejaría undefined -->
+            <mat-option [value]="null">Sin cliente</mat-option>
+          }
           @for (cli of clientes(); track cli.id) {
             <mat-option [value]="cli.id">{{ cli.nombre }} — {{ cli.email }}</mat-option>
           }
         </mat-select>
-        @if (form.controls.cliente_id.hasError('required')) {
-          <mat-error>Selecciona un cliente o registra uno nuevo</mat-error>
-        }
       </mat-form-field>
 
       <button

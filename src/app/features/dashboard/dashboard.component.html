@@ -135,7 +135,7 @@
           @for (v of d.ultimas_ventas; track v.id) {
             <a class="tr" [routerLink]="['/ventas', v.id]">
               <div class="folio">#V-{{ v.id }}</div>
-              <div class="ellipsis">{{ v.cliente_nombre }}</div>
+              <div class="ellipsis">{{ v.cliente_nombre ?? 'Sin cliente' }}</div>
               <div class="muted">{{ v.fecha | date: 'dd MMM yyyy' }}</div>
               <div>
                 <span class="estado-chip" [class]="'estado-' + v.estado">

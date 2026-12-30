@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -14,6 +15,8 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { Tabla } from '../../shared/tabla/tabla';
 import { ClienteFormComponent } from './cliente-form.component';
 
 @Component({
@@ -22,6 +25,8 @@ import { ClienteFormComponent } from './cliente-form.component';
   imports: [
     DatePipe,
     MatTableModule,
+    MatSortModule,
+    BuscadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -36,6 +41,19 @@ export class ClienteListComponent implements OnInit {
   private readonly notifier = inject(NotificationService);
 
   readonly clientes = signal<Cliente[]>([]);
+
+  /** Búsqueda y orden de la tabla. */
+  readonly tabla = new Tabla(this.clientes, {
+    buscar: (c) => [`#${c.id}`, c.nombre, c.email, c.telefono],
+    orden: {
+      id: (c) => c.id,
+      nombre: (c) => c.nombre,
+      email: (c) => c.email,
+      telefono: (c) => c.telefono,
+      creado_en: (c) => Date.parse(c.creado_en),
+    },
+  });
+
   readonly loading = signal(false);
   readonly columns = ['id', 'nombre', 'email', 'telefono', 'creado_en', 'acciones'];
 

@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -13,6 +14,8 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { BuscadorTablaComponent } from '../../shared/tabla/buscador-tabla.component';
+import { Tabla } from '../../shared/tabla/tabla';
 import { MetodoPagoFormComponent } from './metodo-pago-form.component';
 
 @Component({
@@ -20,6 +23,8 @@ import { MetodoPagoFormComponent } from './metodo-pago-form.component';
   standalone: true,
   imports: [
     MatTableModule,
+    MatSortModule,
+    BuscadorTablaComponent,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -34,6 +39,17 @@ export class MetodoPagoListComponent implements OnInit {
   private readonly notifier = inject(NotificationService);
 
   readonly metodos = signal<MetodoPago[]>([]);
+
+  /** Búsqueda y orden de la tabla. */
+  readonly tabla = new Tabla(this.metodos, {
+    buscar: (m) => [`#${m.id}`, m.nombre],
+    orden: {
+      id: (m) => m.id,
+      nombre: (m) => m.nombre,
+      activo: (m) => (m.activo ? 'Activo' : 'Inactivo'),
+    },
+  });
+
   readonly loading = signal(false);
   readonly columns = ['id', 'nombre', 'activo', 'acciones'];
 
